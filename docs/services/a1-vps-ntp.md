@@ -25,7 +25,7 @@ through the published port got an answer.
 | chrony on the host, replacing timesyncd | Works, but it is host config outside git and outside the Komodo/Renovate path every other A1 service takes |
 | `cturra/ntp` | Only a `latest` tag, and its generated config has no rate limiting |
 | `dockurr/chrony` | **Chosen**: versioned tags Renovate can follow, arm64, `ratelimit` configurable |
-| The NAS | No public address behind CGNAT; the pool needs a static IP |
+| The NAS | The home line's IPv4 and IPv6 prefix are both dynamic; the pool needs a static IP |
 
 ## Stack
 

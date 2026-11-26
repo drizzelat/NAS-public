@@ -66,6 +66,7 @@ in
       roms = share "/mnt/data/romm/roms" {
         comment = "RomM ROM library (GameCube/Wii/Switch read by native emulators on the client)";
       };
+      isos = share "/mnt/data/isos" { comment = "Installer and rescue ISOs, re-downloadable"; };
     };
   };
 

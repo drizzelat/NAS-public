@@ -7,7 +7,7 @@ censorship-circumvention network, and a Conduit station is one of its volunteer-
 Censored Psiphon users reach the station over WebRTC. It relays their encrypted tunnel on to Psiphon's own servers,
 and **those** servers talk to the internet, not the NAS. It cannot see into the tunnels.
 
-Like [Snowflake](snowflake.md), it is outbound-only and works behind CGNAT. Unlike Snowflake it serves
+Like [Snowflake](snowflake.md), it is outbound-only and needs no port forward. Unlike Snowflake it serves
 Psiphon users, not Tor users, so the two reach different people. In a 45-second test run on
 2026-09-11 the broker was already handing it clients from Iran.
 
@@ -16,7 +16,7 @@ no capabilities and an unprivileged uid.
 
 ### Why the NAS
 
-It needs no inbound port, so CGNAT does not matter. On the A1 it would draw from the same Oracle egress
+It needs no inbound port, so the home NAT does not matter. On the A1 it would draw from the same Oracle egress
 pool as the two bridges and put a third circumvention service on that one IP. Psiphon's own guide
 stresses IP diversity, and the home line is a different network entirely.
 
@@ -69,7 +69,7 @@ None. All settings are flags in the compose `command:`.
 
 | Setting | Value | Why |
 | ------- | ----- | --- |
-| `network_mode` | `host` | WebRTC NAT traversal already has CGNAT in the way; a Docker NAT on top only makes it worse (same as Snowflake) |
+| `network_mode` | `host` | WebRTC NAT traversal already has the FritzBox NAT in the way; a Docker NAT on top only makes it worse (same as Snowflake) |
 | `--max-common-clients` | `25` | Concurrent users; the default is 50. Psiphon measures 150–350 per CPU, so the N100 is not the limit, the uplink is |
 | `--bandwidth` | `10` (Mbps) | Conduit's throughput limit; the default is 40. The home uplink also carries Snowflake and remote Jellyfin/Immich |
 | `--metrics-addr` | `192.168.1.111:9998` | Not localhost: `victoriametrics` is on a bridge network |

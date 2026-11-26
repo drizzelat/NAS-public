@@ -4,11 +4,11 @@
 
 A Tor [Snowflake](https://snowflake.torproject.org/) proxy on the NAS. Censored Tor users reach a
 Snowflake bridge through it over WebRTC. It is **outbound-only** (no port forward), which is the
-only kind of Tor contribution the NAS can make behind CGNAT. It forwards client traffic only to
+only kind of Tor contribution the NAS makes without a port forward. It forwards client traffic only to
 Tor's Snowflake bridge, never to arbitrary destinations, and has no access to NAS data: no volumes,
 read-only root filesystem, unprivileged user.
 
-Why only this on the NAS: a relay or obfs4 bridge needs an inbound port, and an exit relay on the
+Why only this on the NAS: a relay or obfs4 bridge needs a port forward on a dynamic home IP, and an exit relay on the
 host that holds every photo and document is ruled out. The full assessment is in
 [a1-vps-tor-bridge.md](a1-vps-tor-bridge.md#why-this-shape-assessed-2026-09-11); the A1 runs the
 bridge half.
@@ -44,8 +44,8 @@ None. All settings are flags in the compose `command:`.
 
 | Setting | Value | Why |
 | ------- | ----- | --- |
-| `network_mode` | `host` | WebRTC NAT traversal already has CGNAT in the way; a Docker NAT on top only makes it worse |
-| `-capacity` | unset (no limit) | Any value deadlocks the proxy within about an hour (see [Common failures](#common-failures)). Behind CGNAT it tests `restricted` and gets about 1–2 clients an hour, so the cap was not doing anything useful |
+| `network_mode` | `host` | WebRTC NAT traversal already has the FritzBox NAT in the way; a Docker NAT on top only makes it worse |
+| `-capacity` | unset (no limit) | Any value deadlocks the proxy within about an hour (see [Common failures](#common-failures)). Behind the FritzBox NAT it tests `restricted` and gets about 1–2 clients an hour, so the cap was not doing anything useful |
 | `-metrics-address` | `192.168.1.111` | The default `localhost` is unreachable from `victoriametrics` on its bridge network |
 | `user` / `read_only` / `cap_drop` | `65534:65534` / `true` / `ALL` | The image defaults to root; the proxy needs no privileges and writes nothing |
 
@@ -56,7 +56,7 @@ None. All settings are flags in the compose `command:`.
 
 ## Notes
 
-- **NAT type.** Behind CGNAT the proxy will likely test as `restricted`. It then serves only clients
+- **NAT type.** Behind the FritzBox NAT the proxy will likely test as `restricted`. It then serves only clients
   whose own NAT is permissive: fewer clients, not broken. It retests every 24 h
   (`-nat-retest-interval`).
 - **Exposure.** The home IP is not published anywhere. The broker and the clients it serves see it.

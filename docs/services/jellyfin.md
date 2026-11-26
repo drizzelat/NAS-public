@@ -174,6 +174,13 @@ These are server settings, not repo state: they live in `/config/encoding.xml` a
     gets the bit-exact source, and HDR is tone-mapped to SDR. A manual quality pick still allows
     both. iOS and Safari play HLS natively without the ladder and are left alone.
   - LAN clients never get the ladder, and *Auto* on LAN still direct-plays or remuxes.
+  - **An HDR stream copy is listed twice.** Stock Jellyfin adds an SDR H.264 transcode of it (plus HEVC and AV1
+    ones when those encoders are on) at the same bitrate, for clients that cannot play HDR. hls.js plays only one
+    codec set and video range, and the patched client counts only those levels as rungs, so it never loads the
+    fallback. Before 2026-11-23 it took the fallback for the floor rung and loaded it next to the copy. Both
+    variants have the same bitrate, so they share one transcode job, and each request for one killed the other's
+    ffmpeg: LAN 4K HDR playback stalled for 10 s at a time. The fix is in the patches; it is live once the
+    `nas-jellyfin` pin moves to a build with it.
   - Rung switches are gapless. Each rung's transcode starts one segment early with an exact seek
     onto the segment grid, and its AAC audio is trimmed onto the 1024-sample frame grid, so every
     rung cuts its segments at the same instants. This replaced two earlier glitches — a skip of up
@@ -262,6 +269,14 @@ Rolling back across a release is a restore of that snapshot, not an image revert
   [Transcoding and bitrate](#transcoding-and-bitrate)).
 - **Purple and green picture when transcoded** → a Dolby Vision profile 5 file with no tone map. Check
   that `EnableTonemapping` is on and that `docker exec jellyfin ls /etc/OpenCL/vendors` lists `intel.icd`.
+- **4K HDR in the browser buffers once image subtitles (PGS) are on** → the browser cannot draw PGS, so
+  the server burns them in. That is a full re-encode: decode, tone map, overlay and encode H.264 at 4K, about
+  1.0× realtime on the N100, so no buffer builds up. On LAN nothing scales it down (140 Mbps). Check
+  `speed=` in `/config/log/FFmpeg.Transcode-*.log`. Use a text subtitle (SRT) instead, pick a lower quality
+  while PGS is on, or play in the desktop app, which direct-plays and draws PGS itself.
+- **Chrome reports `VideoRangeTypeNotSupported` for a Dolby Vision file** → Chrome cannot play Dolby Vision
+  but plays HDR10. A profile 8.1 file is stream-copied and plays as its HDR10 base layer. Any re-encode
+  (burned-in subtitles, the SDR fallback above) turns it into SDR H.264, as HEVC and AV1 encoding are off.
 - **Remote playback buffers although quality is set to *Auto*** → Auto is measured only once,
   when playback starts. Set a fixed quality below 25 Mbps on that device (see
   [Transcoding and bitrate](#transcoding-and-bitrate)).

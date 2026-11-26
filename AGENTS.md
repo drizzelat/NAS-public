@@ -151,7 +151,7 @@ No mixing stack changes with unrelated doc updates. Prefixes: `feat`, `fix`, `do
 
 ## Off-NAS hosts (Oracle Cloud)
 
-- **Micro VPS** — the public front door. The NAS sits behind CGNAT; this VPS holds the public IP and
+- **Micro VPS** — the public front door. The home line's IP is dynamic and forwards no port to the NAS; this VPS holds the public IP and
   its nginx stream-forwards `:80/:443` to Caddy on the NAS **over Tailscale**, with no TLS
   termination. SSH: `ssh -i secrets/ssh/ssh-key-vps.key -p 2222 ubuntu@198.51.100.10`. Everything
   else: `docs/services/micro-vps-ingress.md`.

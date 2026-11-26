@@ -59,7 +59,7 @@ services:
 
   # Also the scraper: -promscrape.config removes the need for a separate vmagent.
   victoriametrics:
-    image: victoriametrics/victoria-metrics:v1.156.0@sha256:da8a90ac0912f16589be2b96a6441a2fca4bca415c83783d972d92e3b5b66970
+    image: victoriametrics/victoria-metrics:v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
     container_name: victoriametrics
     restart: unless-stopped
     logging: *default-logging
@@ -97,7 +97,7 @@ services:
   # Evaluates the alerting rules. -notifier.blackhole: no Alertmanager; scripts/vmalert-mail.sh
   # hands alerts to the host's nas-notify. docs/services/observability.md#alerting
   vmalert:
-    image: victoriametrics/vmalert:v1.156.0@sha256:4fea7d1a888d4db4ff18804434ef0f3ca8eb6482e289c50d32001c2db218287c
+    image: victoriametrics/vmalert:v1.157.0@sha256:c550cfc345a1f3e130a3c78b3f5a910122448c66b3008d9a29eaa0559e9a23dd
     container_name: vmalert
     restart: unless-stopped
     logging: *default-logging
@@ -128,7 +128,7 @@ services:
   # The NAS host's CPU, memory, network, disk I/O and temperatures, plus the textfile scripts/host-metrics.sh
   # writes. Host network for the real NICs, bound to the LAN IP. docs/services/observability.md#host-metrics
   node-exporter:
-    image: prom/node-exporter:v1.12.1-distroless@sha256:8c9bac11973b94b59be88d6e11fee4429aa743c8846cdc75d65b18db33f6a106
+    image: prom/node-exporter:v1.13.1-distroless@sha256:eff07245bb583af003f21fb238cea72480a0df30856f0d75337d8ca7ded1f9af
     container_name: node-exporter
     restart: unless-stopped
     logging: *default-logging

@@ -42,7 +42,7 @@ services:
       nas.backup.user: gamevault
       nas.backup.db: gamevault
       nas.backup.dir: /mnt/apps/mediaserver/config/gamevault/dumps
-    image: postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+    image: postgres:18.7@sha256:f5cbc081c25690710f3fc6f4c61a7565382bae01ca0d0f2028a53d7926b85a20
     container_name: gamevault-db
     security_opt:
       - no-new-privileges=true

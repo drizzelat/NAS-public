@@ -8,7 +8,7 @@ x-logging: &default-logging   # json-file never rotates by default. docs/runbook
 
 services:
   jellyfin:
-    image: ghcr.io/drizzelat/nas-jellyfin:12.4ubu2604-ls60@sha256:ec40f3fb687d97f0daf5f3ce548cd7fe00bc27cbb4deff92237e09ebf235af81
+    image: ghcr.io/drizzelat/nas-jellyfin:12.4ubu2604-ls60@sha256:ccbb6c1b1fc3c3938b451390d36012f4f597d7aa9345fe0ec3758098a4059522
     container_name: jellyfin
     security_opt:
       - no-new-privileges=true

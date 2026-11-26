@@ -17,7 +17,7 @@ A [WebTunnel bridge](a1-vps-webtunnel.md) runs next to it on the same host, and 
 | Exit relay, any host | Abuse complaints and police inquiries go to the operator. In the 2012 exit-relay seizure case every computer in the home was seized even though running an exit is legal there. On the NAS that would mean the photo and document archive in police hands. An exit on a tailnet node could also reach tailnet services, which Caddy's LAN-only vhosts trust (`100.64.0.0/10`). |
 | Public non-exit relay on the A1 | Puts `198.51.100.20` on the public relay list. Some blocklists include every relay, which would hit every other service on the same IP. A bridge is not in the public list. |
 | Anything on the AMD micro | 952 MiB RAM, no swap, 50 Mbps internet cap, shared with the only public ingress. An OOM kill there takes every public site down. |
-| Relay or bridge on the NAS | Impossible behind CGNAT (no inbound port), so the NAS runs [Snowflake](snowflake.md) instead. |
+| Relay or bridge on the NAS | Needs a port forward, which the home line deliberately has none of, and the home IP is dynamic, so a handed-out bridge line would go stale on every reconnect. The NAS runs [Snowflake](snowflake.md) instead. |
 
 ## Stack
 

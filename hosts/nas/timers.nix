@@ -2,9 +2,11 @@
 # from the auto-pulled clone (docs/scheduled-tasks.md); only who fires them changes.
 # Times are local (Europe/Berlin), as TrueNAS cron. Persistent= fires a missed run at boot.
 {
+  config,
   lib,
   pkgs,
   midclt,
+  nasNotify,
   ...
 }:
 let
@@ -85,6 +87,16 @@ let
       script = "${clone}/kiwix-seed.sh";
       at = "Wed *-*-* 04:45:00";
     };
+    iso-refresh = {
+      description = "ISO library refresh (data/isos)";
+      script = "${clone}/iso-refresh.py";
+      shell = "${pkgs.python3}/bin/python3";
+      path = [
+        nasNotify # Windows: asks for a manual download, not a failure
+        config.nix.package # virtio-win comes from the binary cache
+      ];
+      at = "Tue *-*-* 04:45:00";
+    };
     public-mirror-trigger = {
       # 21
       description = "public-mirror daily trigger";
@@ -164,7 +176,7 @@ let
     # re-running the 60 s import every minute (docs/nixos-host.md → Decisions).
     requisite = [ "nas-pools.target" ];
     onFailure = [ "notify-failure@%n.service" ];
-    path = jobPath;
+    path = jobPath ++ job.path or [ ];
     environment.HOME = "/root";
     restartIfChanged = false;
     unitConfig.RequiresMountsFor = [ "/mnt/apps/scripts" ];

@@ -33,7 +33,7 @@ pkgs.testers.runNixOSTest {
       "nas-pg-dump", "nas-repo-pull", "nas-renovate-trigger", "nas-docker-image-prune",
       "nas-merge-sweep-trigger", "nas-a1-file-backup", "nas-healthchecks-ping",
       "nas-health-trigger", "nas-edge-probe-trigger", "nas-deploy-state-trigger",
-      "nas-tor-bridge-image-trigger", "nas-kiwix-seed", "nas-public-mirror-trigger",
+      "nas-tor-bridge-image-trigger", "nas-kiwix-seed", "nas-iso-refresh", "nas-public-mirror-trigger",
       "nas-vmalert-mail", "nas-host-metrics", "nas-qbit-port-sync", "nas-periphery-update", "sanoid", "zfs-scrub", "truenas-snapshot-expiry",
       "restic-backups-storagebox", "restic-check-storagebox", "zfs-replica",
     ]
@@ -71,7 +71,7 @@ pkgs.testers.runNixOSTest {
         for ds in ["apps/scripts", "apps/docker", "apps/komodo", "apps/tailscale",
                    "data/immich", "data/smb_share",
                    "data/smb_share/user1", "data/smb_share/user2", "data/smb_share/shared",
-                   "data/romm", "data/romm/roms"]:
+                   "data/romm", "data/romm/roms", "data/isos"]:
             nas.succeed(f"zfs create {ds}")
         nas.succeed("zfs snapshot apps@auto-2020-01-01_00-00")
         nas.succeed("zfs snapshot apps@auto-$(date +%Y-%m-%d_%H-%M)")
@@ -106,7 +106,7 @@ pkgs.testers.runNixOSTest {
 
     with subtest("samba shares"):
         nas.wait_for_unit("samba-smbd.service")
-        for share in ["user2", "shared", "user1", "roms"]:
+        for share in ["user2", "shared", "user1", "roms", "isos"]:
             nas.succeed(f"testparm -s 2>/dev/null | grep -F '[{share}]'")
 
     with subtest("timers"):
@@ -123,6 +123,7 @@ pkgs.testers.runNixOSTest {
         nas.succeed("zfs list -H -t snapshot -o name | grep -q '^data/immich@autosnap_'")
         nas.fail("zfs list -H -t snapshot -o name | grep -q '^apps/docker@autosnap_'")
         nas.fail("zfs list -H -t snapshot -o name | grep -q '^data/romm'")
+        nas.fail("zfs list -H -t snapshot -o name | grep -q '^data/isos'")
         nas.succeed("test -z \"$(zfs allow apps)\"")
 
     with subtest("legacy TrueNAS snapshots expire by their old retention"):

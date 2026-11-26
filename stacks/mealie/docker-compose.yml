@@ -11,7 +11,7 @@ services:
       nas.backup.user: mealie
       nas.backup.db: mealie
       nas.backup.dir: /mnt/apps/mealie/dumps
-    image: docker.io/library/postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+    image: docker.io/library/postgres:18.7@sha256:f5cbc081c25690710f3fc6f4c61a7565382bae01ca0d0f2028a53d7926b85a20
     container_name: mealie-db
     restart: unless-stopped
     logging: *default-logging

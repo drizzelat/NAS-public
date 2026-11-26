@@ -18,7 +18,9 @@ control signal, and a thick arrow is a tunnel (Tailscale, or the ProtonVPN WireG
 
 ## 1. The big picture
 
-The NAS sits at home behind CGNAT and accepts no inbound connection from the internet. Two Oracle
+The NAS sits at home behind the FritzBox and, by design, accepts no inbound connection from the
+internet: the home line has a public IPv4 and an IPv6 prefix, but both are dynamic and no port is
+forwarded (network.md). Two Oracle
 Cloud hosts share its tailnet: the AMD micro holds the public IP the NAS's web traffic arrives on,
 and the Ampere A1 runs what has to keep working while the NAS is down: the external watchdog, the Tor bridges and the NTP Pool server.
 
@@ -41,7 +43,7 @@ flowchart LR
     a1periph["Komodo periphery"]
   end
 
-  subgraph home["Home — FritzBox, CGNAT, no inbound ports"]
+  subgraph home["Home — FritzBox, dynamic IP, no port forwards"]
     lan(["LAN devices"])
     subgraph nas["NAS — NixOS on an Intel N100"]
       adguard["AdGuard<br>LAN DNS"]
