@@ -1,5 +1,5 @@
 # BAK-1: restic from ZFS snapshots to the Hetzner Storage Box (replaced TrueNAS Cloud Sync).
-# Every apps filesystem minus the exclusions, plus two data roots. Fixed snapshot name: stable paths.
+# Every apps filesystem minus the exclusions, plus three data roots. Fixed snapshot name: stable paths.
 {
   lib,
   pkgs,
@@ -11,6 +11,7 @@ let
   snap = "restic";
   roots = [
     "apps"
+    "data/backups"
     "data/immich"
     "data/smb_share"
   ];

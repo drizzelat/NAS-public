@@ -216,6 +216,10 @@ in
         recursive = true;
       };
       "data/immich".useTemplate = [ "data" ];
+      "data/backups" = {
+        useTemplate = [ "data" ];
+        recursive = true; # one child dataset per machine
+      };
     };
   };
 

@@ -431,7 +431,7 @@ flowchart LR
   kumaext -->|"monitor database"| a1sync
   a1sync -->|"apps/a1-matrix"| apps
   apps -->|"every dataset but docker"| chain
-  data -->|"immich · smb_share<br>(not media, not ROMs)"| chain
+  data -->|"immich · smb_share · backups<br>(not media, not ROMs)"| chain
   chain --> hetzner
   chain -.->|"on failure"| mail
   dumps -.->|"on failure"| mail

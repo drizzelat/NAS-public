@@ -41,7 +41,7 @@ services:
 
   # serverstats (packets served/dropped) is refused over UDP ("501 Not authorised"): socket only.
   chrony-exporter:
-    image: quay.io/superq/chrony-exporter:v0.15.0@sha256:43483aa041e874b9e6ba28bbe48c77177afcc068e5271ec87e50d3e05dd49b60
+    image: quay.io/superq/chrony-exporter:v0.16.0@sha256:ca3516cbeb14c11940753bd4e29cc71f6ee8bed32597295dd2e2ac3825e8c97e
     container_name: a1-ntp-exporter
     restart: unless-stopped
     logging: *default-logging

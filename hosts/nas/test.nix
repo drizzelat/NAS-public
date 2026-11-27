@@ -69,7 +69,7 @@ pkgs.testers.runNixOSTest {
             "/dev/disk/by-partuuid/$(blkid -s PARTUUID -o value /dev/vdd1)"
         )
         for ds in ["apps/scripts", "apps/docker", "apps/komodo", "apps/tailscale",
-                   "data/immich", "data/smb_share",
+                   "data/backups", "data/backups/xps15", "data/immich", "data/smb_share",
                    "data/smb_share/user1", "data/smb_share/user2", "data/smb_share/shared",
                    "data/romm", "data/romm/roms", "data/isos"]:
             nas.succeed(f"zfs create {ds}")
@@ -121,6 +121,7 @@ pkgs.testers.runNixOSTest {
         nas.succeed("zfs list -H -t snapshot -o name | grep -q '^apps@autosnap_'")
         nas.succeed("zfs list -H -t snapshot -o name | grep -q '^data/smb_share/user1@autosnap_'")
         nas.succeed("zfs list -H -t snapshot -o name | grep -q '^data/immich@autosnap_'")
+        nas.succeed("zfs list -H -t snapshot -o name | grep -q '^data/backups/xps15@autosnap_'")
         nas.fail("zfs list -H -t snapshot -o name | grep -q '^apps/docker@autosnap_'")
         nas.fail("zfs list -H -t snapshot -o name | grep -q '^data/romm'")
         nas.fail("zfs list -H -t snapshot -o name | grep -q '^data/isos'")

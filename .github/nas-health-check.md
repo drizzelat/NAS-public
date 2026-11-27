@@ -176,7 +176,8 @@ source the check names, then allow slack — **cadence + 2 h** for hourly/daily 
      appearing in neither. Excluded by design, do not report: TrueNAS-managed
      (`apps/.system`, `apps/.ix-virt`, `apps/ix-apps`, `boot-pool/*`), the on-host repo
      clone dataset (path in `docs/runbooks/setup-operations/nas-repo-autopull.md`), the
-     SMB share datasets under `data/smb_share`, and anything `docs/storage.md` already
+     SMB share datasets under `data/smb_share`, the machine-backup datasets under
+     `data/backups`, and anything `docs/storage.md` already
      documents as a known orphan awaiting deletion. Also warn on the reverse drift: a
      path in the `docs/storage.md` mount table that does not exist on the host.
 

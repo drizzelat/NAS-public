@@ -68,6 +68,10 @@ in
     home = "/var/empty";
     createHome = false;
     shell = "${pkgs.shadow}/bin/nologin";
+    # The XPS 15's restic backup: SFTP only, into its data/backups dataset (docs/storage.md).
+    openssh.authorizedKeys.keys = [
+      ''restrict,command="internal-sftp -d /mnt/data/backups/xps15" ssh-ed25519 <redacted> restic@user1-XPS-15-9520''
+    ];
   };
   users.groups.user1.gid = 3001;
 
