@@ -6,8 +6,8 @@ FROM caddy:2.11.9-builder-alpine@sha256:86e132d1d6db8850352b2dbc15f82a4cb25363ac
 # Each --replace forces a patched dependency Caddy or a plugin still pins — docs/services/caddy.md → Image.
 RUN xcaddy build \
       --with github.com/caddy-dns/cloudflare@v0.2.4 \
-      --with github.com/hslatman/caddy-crowdsec-bouncer/http@v0.15.0 \
-      --with github.com/hslatman/caddy-crowdsec-bouncer/appsec@v0.15.0 \
+      --with github.com/hslatman/caddy-crowdsec-bouncer/http@v0.15.1 \
+      --with github.com/hslatman/caddy-crowdsec-bouncer/appsec@v0.15.1 \
       --replace golang.org/x/crypto=golang.org/x/crypto@v0.59.0 \
       --replace golang.org/x/net=golang.org/x/net@v0.63.0 \
       --replace golang.org/x/text=golang.org/x/text@v0.44.0 \
