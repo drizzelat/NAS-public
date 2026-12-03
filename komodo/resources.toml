@@ -55,7 +55,7 @@ name = "Deploy owned stacks if changed"
 # Plain names only, exactly komodo/owned-stacks (scripts/komodo/check-owned.sh enforces both). Never a
 # wildcard or a regex: a Stack that was never deployed counts as changed, so "*" would adopt all 24.
 executions = [
-  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "a1-vps-node-exporter, a1-vps-ntp, a1-vps-tor-bridge, a1-vps-webtunnel, a1-vps-kuma, micro-vps-node-exporter, micro-vps-ingress, mealie, romm, books, games, files, immich, arr, downloads, jellyfin, conduit, snowflake, observability, kuma, authentik, adguard, pbs, pbs-guest, caddy, infinite-craft, homeassistant, syncthing" },
+  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "a1-vps-node-exporter, a1-vps-ntp, a1-vps-tor-bridge, a1-vps-webtunnel, a1-vps-kuma, micro-vps-node-exporter, micro-vps-ingress, mealie, romm, books, games, files, immich, arr, downloads, jellyfin, conduit, snowflake, observability, kuma, authentik, adguard, pbs, pbs-guest, caddy, infinite-craft, homeassistant, syncthing, trading-bot" },
 ]
 
 # The runner's own deploy path: no CI job deploys the runner it runs on. Hourly, and the
@@ -324,6 +324,26 @@ project_name = "syncthing"
 auto_pull = true
 destroy_before_deploy = false
 webhook_enabled = true
+
+[[stack]]
+name = "trading-bot"
+[stack.config]
+server = "nas"
+linked_repo = "nas"
+run_directory = "stacks/trading-bot"
+file_paths = ["docker-compose.yml"]
+project_name = "trading-bot"
+auto_pull = true
+destroy_before_deploy = false
+webhook_enabled = true
+registry_provider = "ghcr.io"  # private image: docs/services/trading-bot.md
+registry_account = "drizzelat"
+environment = """
+ALPACA_PAPER_API_KEY=[[TRADING_BOT__ALPACA_PAPER_API_KEY]]
+ALPACA_PAPER_SECRET_KEY=[[TRADING_BOT__ALPACA_PAPER_SECRET_KEY]]
+BINANCE_TESTNET_API_KEY=[[TRADING_BOT__BINANCE_TESTNET_API_KEY]]
+BINANCE_TESTNET_API_SECRET=[[TRADING_BOT__BINANCE_TESTNET_API_SECRET]]
+"""
 
 [[stack]]
 name = "files"

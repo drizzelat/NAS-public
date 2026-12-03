@@ -61,6 +61,30 @@
 	}
 }
 
+# Same, with an Authentik login in front: forward auth through the embedded outpost.
+(lan_only_authentik) {
+	@lan {
+		remote_ip 192.168.1.0/24 100.64.0.0/10
+		not remote_ip 100.64.0.12
+	}
+	handle @lan {
+		crowdsec
+		appsec
+		route {
+			reverse_proxy /outpost.goauthentik.io/* http://authentik-server:9000
+			forward_auth http://authentik-server:9000 {
+				uri /outpost.goauthentik.io/auth/caddy
+				copy_headers X-Authentik-Username X-Authentik-Email
+				trusted_proxies private_ranges
+			}
+			reverse_proxy {args[0]}
+		}
+	}
+	handle {
+		abort
+	}
+}
+
 # Wildcard certificate over DNS-01, so internal names stay out of Certificate Transparency.
 # Any name without a site block of its own is dropped.
 *.example.com {
@@ -74,6 +98,12 @@
 app.example.com, https://app.example.com:8443 {
 	import edge_log
 	import lan_only http://app:8080
+}
+
+# An internal service with no login of its own.
+dash.example.com, https://dash.example.com:8443 {
+	import edge_log
+	import lan_only_authentik http://dash:8501
 }
 
 # A public service: reachable from the LAN and through the VPS ingress alike.

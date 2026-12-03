@@ -8,7 +8,7 @@ services:
   caddy:
     # Custom xcaddy build (Cloudflare DNS + CrowdSec bouncer), built by
     # .github/workflows/build-caddy-image.yml. Digest pin is applied by hand.
-    image: ghcr.io/drizzelat/nas-caddy:2.11.9@sha256:762658494c2a32f153dc27056c78fdb10a0dc8336a3e82d2b4085a432b05a54d
+    image: ghcr.io/drizzelat/nas-caddy:2.11.9@sha256:c1929b5c903aceb246c3f52cf5b98fbc08d3b2e5caa8a078b8e18865603454b3
     container_name: caddy
     restart: unless-stopped
     logging: *default-logging
@@ -41,7 +41,7 @@ services:
     # sends a short name Docker DNS lacks (crowdsec, while it is down) to Cloudflare, and
     # the bouncer kept that keep-alive connection after crowdsec came back (2026-09-25).
     dns_search: .
-    # This stack DEFINES all 18 proxy_* networks; every other stack consumes them as
+    # This stack DEFINES all 19 proxy_* networks; every other stack consumes them as
     # external. Adding one is docs/network.md -> Adding a New Stack.
     networks:
       - proxy_network
@@ -62,6 +62,7 @@ services:
       - proxy_jellyfin
       - proxy_romm
       - proxy_syncthing
+      - proxy_trading-bot
 
   # Lives in this stack because the bouncer it serves is compiled into Caddy. See docs/services/caddy.md.
   crowdsec:
@@ -191,3 +192,5 @@ networks:
     name: proxy_romm
   proxy_syncthing:
     name: proxy_syncthing
+  proxy_trading-bot:
+    name: proxy_trading-bot

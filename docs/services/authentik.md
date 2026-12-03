@@ -98,6 +98,7 @@ deploy unless the worker sees exactly the clone's files, because a fresh clone w
 | `jellyfin.yaml` | OAuth2 provider `Jellyfin`, application `jellyfin` |
 | `immich.yaml` | OAuth2 provider `Immich`, application `immich` |
 | `mealie.yaml` | OAuth2 provider `mealie`, application `mealie` |
+| `trading.yaml` | Proxy provider `trading` (forward auth, single application), application `trading`, its policy binding to the user `user1` only, and the embedded outpost's provider list — see [trading-bot](trading-bot.md) |
 | `access.yaml` | Group `nas-users` **and its membership**, plus the policy binding that gates each of the four applications — see [Application access](#application-access-the-login-allowlist) |
 | `mfa.yaml` | Two fields of the upstream stage `default-authentication-mfa-validation`: every login needs a second factor — see [MFA](#mfa-every-login-needs-a-second-factor) |
 
@@ -140,7 +141,7 @@ authorization flow denies before the app is ever reached.
 | --- | --- |
 | Group | `nas-users` (not a superuser group) |
 | Members | `user1`, `user2` — the household. Declared in `access.yaml`, so git is the allowlist |
-| Bound applications | `files`, `immich`, `jellyfin`, `mealie` — all four |
+| Bound applications | `files`, `immich`, `jellyfin`, `mealie`. `trading` is bound to the user `user1` alone, in `trading.yaml`: the binding sits next to its application because a `!Find` in `access.yaml` for an app that does not exist yet would roll that whole file back |
 | Deliberately excluded | `akadmin` (bootstrap account, has never logged in) and `admin` (a stale duplicate of `user1`, last login 2026-05-21). Both still administer Authentik itself; neither can reach an application |
 
 Until 2026-09-16 **no application had a binding at all**, so every active account could reach
@@ -288,7 +289,7 @@ is the part a blueprint cannot do.
 
 1. **Bootstrap admin** — browse to `https://auth.example.com/if/flow/initial-setup/` and set the `akadmin` password. (Only works once, before any admin exists.)
 2. **Log in** as `akadmin`, then **Admin interface** (top-right) → set the admin email and timezone.
-3. **Embedded outpost** — Applications → Outposts → confirm the built-in `authentik Embedded Outpost` is healthy. **Its provider list is empty** — nothing uses forward-auth. Keep it healthy anyway: it is the only thing that would carry a future proxy provider, and no blueprint sets its list now.
+3. **Embedded outpost** — Applications → Outposts → confirm the built-in `authentik Embedded Outpost` is healthy. It serves forward-auth for `trading` (Caddy calls `authentik-server-1:9000/outpost.goauthentik.io/auth/caddy`); `trading.yaml` sets its provider list, and its `authentik_host` is `https://auth.example.com` (UI-set).
 4. **Create the household users first** — Directory → Users: `user1` and `user2`. This step moved
    ahead of the blueprints on purpose: `access.yaml` resolves both usernames with `!Find`, and if
    either is missing the file rolls back and **no** application gets its binding.

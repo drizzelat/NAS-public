@@ -85,6 +85,23 @@
     '';
   };
 
+  # IoT devices by MAC: DNS to AdGuard only. Bridge prerouting runs before Docker's DNAT and
+  # covers the host, every container and the runner VM on br0 (docs/network.md → IoT isolation).
+  networking.nftables.tables.iot-isolation = {
+    family = "bridge";
+    content = ''
+      chain prerouting {
+        type filter hook prerouting priority filter; policy accept;
+        ether saddr 02:00:00:00:00:02 jump iot # Thermomix
+      }
+      chain iot {
+        ether type arp accept
+        ip daddr 192.168.1.111 meta l4proto { tcp, udp } th dport 53 accept
+        counter drop
+      }
+    '';
+  };
+
   # Native module instead of stacks/tailscale. Same state dir as the container, so the
   # node keeps its identity and tailnet IP (100.64.0.11, which the VPS peripheries allow).
   services.tailscale = {

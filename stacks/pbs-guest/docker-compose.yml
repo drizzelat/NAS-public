@@ -39,7 +39,7 @@ services:
   caddy:
     # Same custom build as the edge Caddy (Cloudflare DNS plugin). Serves only pbs., pve., hedgedoc. and the lecture task names to the guest;
     # the edge Caddy is never reachable from here. Docs: docs/services/pbs-guest.md
-    image: ghcr.io/drizzelat/nas-caddy:2.11.9@sha256:762658494c2a32f153dc27056c78fdb10a0dc8336a3e82d2b4085a432b05a54d
+    image: ghcr.io/drizzelat/nas-caddy:2.11.9@sha256:c1929b5c903aceb246c3f52cf5b98fbc08d3b2e5caa8a078b8e18865603454b3
     container_name: pbs-guest-caddy
     restart: unless-stopped
     logging: *default-logging

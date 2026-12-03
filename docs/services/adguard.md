@@ -99,6 +99,25 @@ statistics retention, and runtime state.
 - **Adding a key to the managed set:** copy the live value into `managed.yaml` first, then add its
   path to `KEYS` in `apply-managed.sh`. Then the first deploy is a no-op instead of a reset.
 
+### Per-device allowlists
+
+An IoT device can be limited to a few names with `user_rules` keyed on its IP: `||*^$client=<ip>`
+blocks everything, and an `@@||<domain>^$client=<ip>` per allowed domain lets it through. The Thermomix is the
+one device set up this way so far, as a fallback for the main Wi-Fi. It normally sits on the guest Wi-Fi, where AdGuard
+only sees the FritzBox and a `$client` rule can't match (network.md → IoT isolation).
+
+- **Use `@@` exceptions, not `$denyallow`.** An `@@` match also skips AdGuard's check of the CNAMEs in the answer.
+  With `denyallow`, a Vorwerk name that CNAMEs to `cloudfront.net` would be blocked by its target.
+- **Allow the CNAME targets the device queries directly.** The Thermomix asks for its IoT and firmware CNAME targets
+  (`…iot.eu-central-1.amazonaws.com`, `d2okzdia70ndi7.cloudfront.net`) on their own, so those exact hosts are listed. If
+  Vorwerk moves to a new CDN host, the device breaks until its name is added.
+- **The query log can't show which device asked.** `anonymize_client_ip` is on (UI-owned), so every LAN client logs
+  as `192.168.0.0`. To find what a device was refused, filter the log for the `$client=<ip>` rule text instead.
+- **Test a rule change before merging** in a throwaway container on the NAS: copy the live
+  `AdGuardHome.yaml`, set `users: []`, put the rules in with a test IP (`$client=10.99.0.44`), and run it on a
+  scratch Docker network (`--subnet 10.99.0.0/24`). Then `nslookup` from containers at `.44` and at a control IP.
+  Remove the copy afterwards, because it holds the admin hash.
+
 ## Operations
 
 > Restart/redeploy go through **Komodo** (Stack `adguard`). Over SSH, `truenas_admin` is in the `docker` group, so `docker …` (or `sudo -n docker …`) works for inspection.

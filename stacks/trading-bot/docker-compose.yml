@@ -1,0 +1,66 @@
+x-logging: &default-logging   # json-file never rotates by default. docs/runbooks/setup-operations/new-service.md
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# Each paper run next to its local-simulator twin; the pairs are compared with `tradebot fillcheck`.
+x-bot: &bot
+  image: ghcr.io/drizzelat/trading-bot:sha-d735600@sha256:7fb889146eec7d58040afa9a33b08df2780dabe961adbd4c232b5220c7a924af
+  restart: unless-stopped
+  logging: *default-logging
+  security_opt:
+    - no-new-privileges=true
+  deploy:
+    resources:
+      limits:
+        cpus: "0.5"
+        memory: 512M
+  volumes:
+    - /mnt/apps/trading-bot:/app/data
+  environment:
+    ALPACA_PAPER_API_KEY: ${ALPACA_PAPER_API_KEY}
+    ALPACA_PAPER_SECRET_KEY: ${ALPACA_PAPER_SECRET_KEY}
+    BINANCE_TESTNET_API_KEY: ${BINANCE_TESTNET_API_KEY}
+    BINANCE_TESTNET_API_SECRET: ${BINANCE_TESTNET_API_SECRET}
+
+services:
+  binance-paper:
+    <<: *bot
+    container_name: trading-bot-binance-paper
+    command: ["run", "configs/paper/binance_testnet_crypto_vt.yaml"]
+
+  binance-sim:
+    <<: *bot
+    container_name: trading-bot-binance-sim
+    command: ["run", "configs/paper/binance_testnet_crypto_vt.yaml", "--sim", "--resume"]
+
+  alpaca-paper:
+    <<: *bot
+    container_name: trading-bot-alpaca-paper
+    command: ["run", "configs/paper/alpaca_multi8_vt.yaml"]
+
+  alpaca-sim:
+    <<: *bot
+    container_name: trading-bot-alpaca-sim
+    command: ["run", "configs/paper/alpaca_multi8_vt.yaml", "--sim", "--resume"]
+
+  # trading.example.com, behind an Authentik login (Caddy forward auth); no login of its own.
+  dashboard:
+    <<: *bot
+    container_name: trading-bot-dashboard
+    command: ["dashboard", "--address", "0.0.0.0", "--headless"]
+    environment: {}
+    networks:
+      - default
+      - proxy_trading-bot
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8501/_stcore/health').status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+networks:
+  proxy_trading-bot:
+    external: true

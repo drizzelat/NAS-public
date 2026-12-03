@@ -1,0 +1,50 @@
+# trading.example.com: forward-auth (proxy provider, single application) through the embedded outpost.
+# The binding lives here, not in access.yaml: a !Find there for an app not yet created rolls that whole file back.
+version: 1
+metadata:
+  name: NAS - trading bot dashboard (forward auth)
+entries:
+- model: authentik_providers_proxy.proxyprovider
+  identifiers:
+    name: trading
+  attrs:
+    name: trading
+    mode: forward_single
+    external_host: https://trading.example.com
+    authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+    invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+    access_token_validity: hours=24
+    intercept_header_auth: true
+  id: provider
+
+- model: authentik_core.application
+  identifiers:
+    slug: trading
+  attrs:
+    name: Trading bot
+    slug: trading
+    provider: !KeyOf provider
+    policy_engine_mode: any
+    meta_launch_url: https://trading.example.com
+    open_in_new_tab: false
+  id: app
+
+# Only user1: the dashboard can stop the bot and close its positions.
+- model: authentik_policies.policybinding
+  identifiers:
+    target: !KeyOf app
+    user: !Find [authentik_core.user, [username, user1]]
+    order: 0
+  attrs:
+    enabled: true
+    negate: false
+    failure_result: false
+    timeout: 30
+
+# The embedded outpost serves the forward-auth endpoint Caddy calls. This is its only provider.
+- model: authentik_outposts.outpost
+  identifiers:
+    managed: goauthentik.io/outposts/embedded
+  attrs:
+    providers:
+    - !KeyOf provider

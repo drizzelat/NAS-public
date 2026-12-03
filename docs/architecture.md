@@ -202,6 +202,7 @@ flowchart LR
 
   romm["romm<br>retro games + SMB share"]
   craft["infinite-craft<br>recipe crawler + graph page"]
+  tradebot["trading-bot<br>paper trading + dashboard"]
   truenas["NAS host<br>not a stack, no vhost"]
   runner["github-runner<br>no web UI"]
   snowflake["snowflake<br>Tor proxy, host network"]
@@ -213,6 +214,7 @@ flowchart LR
   a1tor(["Tor bridge on the A1"])
   oraclehosts(["node-exporter on the<br>A1 and the micro VPS"])
   nealfun(["neal.fun"])
+  brokers(["Alpaca paper ·<br>Binance testnet"])
 
   pbs ==>|"reverse SSH tunnel, via the jumphost"| pvehost
   adguard -.->|"names resolve to the NAS"| caddy
@@ -222,7 +224,9 @@ flowchart LR
   caddy --> ops
   caddy --> romm
   caddy --> craft
+  caddy -->|"Authentik forward auth"| tradebot
   craft -.->|"crawl, off by default"| nealfun
+  tradebot -.->|"market data, paper orders"| brokers
   caddy -->|"host :8123"| ha
   caddy -->|"pbs., pve., hedgedoc. and task1-/task2-wildcam./traefik."| pbs
   immich -.->|"OIDC"| authentik

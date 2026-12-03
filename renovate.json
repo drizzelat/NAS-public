@@ -122,6 +122,11 @@
       "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:_v\\d+(?:\\.\\d+)*)?-ls(?<build>\\d+)$"
     },
     {
+      "description": "ghcr.io/drizzelat/trading-bot is private and built from its own repo (docs/services/trading-bot.md): Renovate cannot look it up, so the pin is bumped by hand.",
+      "matchPackageNames": ["ghcr.io/drizzelat/trading-bot"],
+      "enabled": false
+    },
+    {
       "description": "immich's custom Postgres uses a bespoke vendor tag (18-vectorchordX.Y.Z); only follow it by digest. Bump the tag manually per immich release notes.",
       "matchPackageNames": ["ghcr.io/immich-app/postgres"],
       "matchUpdateTypes": ["major", "minor", "patch"],

@@ -31,6 +31,7 @@ One file per service. File name matches the stack folder name under `stacks/`.
 | [Runner VM periphery](runner-vm-periphery.md) | `stacks/runner-vm-periphery/` (applied over SSH, not by Komodo) | Komodo periphery inside the runner VM |
 | [Snowflake](snowflake.md) | `stacks/snowflake/` | Tor Snowflake proxy — outbound-only WebRTC relay for censored Tor users |
 | [Syncthing](syncthing.md) | `stacks/syncthing/` | Syncs the `smb_share` folders with each person's devices, beside SMB |
+| [Trading bot](trading-bot.md) | `stacks/trading-bot/` | Paper-trading runs of the user's trading bot next to their simulator twins; no web UI, no real money |
 
 ## Off the NAS (Oracle Cloud)
 

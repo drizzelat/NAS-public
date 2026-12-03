@@ -38,8 +38,16 @@ filters:
     name: OISD Blocklist Small
     id: 1775549050
 whitelist_filters: []
+# Thermomix (.44, FritzBox-reserved): Vorwerk only. The CNAME targets are queried directly too.
 user_rules:
   - '||wpad.fritz.box^$dnsrewrite=NXDOMAIN'
+  - '||*^$client=192.168.1.44'
+  - '@@||vorwerk-digital.com^$client=192.168.1.44'
+  - '@@||vorwerk.com^$client=192.168.1.44'
+  - '@@||vorwerk-prod.cidaas.eu^$client=192.168.1.44'
+  - '@@||tmecosys.com^$client=192.168.1.44'
+  - '@@||anoec9t3msdi9-ats.iot.eu-central-1.amazonaws.com^$client=192.168.1.44'
+  - '@@||d2okzdia70ndi7.cloudfront.net^$client=192.168.1.44'
 filtering:
   blocked_services:
     schedule:

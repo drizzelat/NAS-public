@@ -399,6 +399,8 @@ but no site block does, so the request is refused with no HTTP status at all (`c
 `%{http_code}` `000`). That is why a name listed in `LAN_ONLY_HOSTS` without a vhost fails the
 probe rather than reading as a deny. The VPS SNI allowlist keeps it off the internet.
 
+`lan_only_authentik` is `lan_only` with an Authentik login in front: forward auth through the embedded outpost, `/outpost.goauthentik.io/*` proxied to it for the login callback. Used by `trading`. The edge probe's `ORDER_PROBE_HOST` proves the ranges on `lan_only` only; this snippet repeats the same `@lan` matcher, and every LAN-only host is still probed for the VPS deny.
+
 `lan_only_status` is defined with no user. It is the shape for "the name must stay listed but the
 backend is gone" (a `503` placeholder), kept so it is not re-derived next time.
 
