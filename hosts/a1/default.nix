@@ -18,11 +18,17 @@
     (ageSecret "a1-healthchecks-ping-url" { })
     (ageSecret "a1-ubuntu-password" { })
     (ageSecret "a1-deploy-key" { }) # read-only GitHub deploy key for deploy.nix
-    # The NAS's ntfy topic, renamed to `ntfy-url` so it lands at /run/agenix/ntfy-url, where
-    # nas-notify reads it. Never set `path` under /run/agenix: agenix then makes /run/agenix a
-    # directory, can't link it to its generation, and no secret is reachable (cutover, 2026-11-10).
-    (lib.mapAttrs' (_: lib.nameValuePair "ntfy-url") (ageSecret "a1-ntfy-url" { }))
+    # The A1's own SES login, renamed to `alert-smtp-netrc` so it lands at
+    # /run/agenix/alert-smtp-netrc, where nas-notify reads it. Never set `path` under /run/agenix:
+    # agenix then makes /run/agenix a directory, can't link it to its generation, and no secret
+    # is reachable (cutover, 2026-11-10).
+    (lib.mapAttrs' (_: lib.nameValuePair "alert-smtp-netrc") (ageSecret "a1-alert-smtp-netrc" { }))
   ];
+
+  nas.alerts = {
+    name = "A1";
+    from = "a1@notify.example.com";
+  };
 
   services.fail2ban.enable = true; # the sshd jail; bans go to nftables
 

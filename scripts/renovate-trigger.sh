@@ -13,7 +13,7 @@ TOKEN_FILE="${RENOVATE_TRIGGER_TOKEN_FILE:-/root/.config/renovate-trigger.token}
 LOG=/var/log/renovate-trigger.log
 
 # Only trigger, so it must not fail silently: a Kuma push on success catches a dead timer; a failure
-# alerts through the midclt mail shim (ntfy on NixOS, hosts/nas/alerting.nix). Host file, not git.
+# alerts through the midclt mail shim (mail via nas-notify on NixOS, hosts/nas/alerting.nix). Host file, not git.
 PUSH_URL_FILE="/root/.config/renovate-trigger-kuma-push.url"
 
 exec >>"$LOG" 2>&1

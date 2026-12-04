@@ -18,6 +18,17 @@
   "type": "A"
  },
  {
+  "comment": "SES Easy DKIM for notify (email-setup.md)",
+  "content": "3k4px4hafctglecaobevncu7gduzguij.dkim.amazonses.com",
+  "name": "3k4px4hafctglecaobevncu7gduzguij._domainkey.notify.example.com",
+  "proxied": false,
+  "settings": {
+   "flatten_cname": false
+  },
+  "ttl": 1,
+  "type": "CNAME"
+ },
+ {
   "comment": null,
   "content": "\"v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s\"",
   "name": "_dmarc.example.com",
@@ -43,6 +54,17 @@
   "settings": {},
   "ttl": 1,
   "type": "A"
+ },
+ {
+  "comment": "SES Easy DKIM for notify (email-setup.md)",
+  "content": "pbgeji63c3yvncvqrtj3gehabghefcga.dkim.amazonses.com",
+  "name": "pbgeji63c3yvncvqrtj3gehabghefcga._domainkey.notify.example.com",
+  "proxied": false,
+  "settings": {
+   "flatten_cname": false
+  },
+  "ttl": 1,
+  "type": "CNAME"
  },
  {
   "comment": "tailnet address of the pbs-guest node, reachable only by shared guests",
@@ -89,6 +111,17 @@
   "settings": {},
   "ttl": 1,
   "type": "TXT"
+ },
+ {
+  "comment": "SES Easy DKIM for notify (email-setup.md)",
+  "content": "t4z6kmvfzfxkxzwvptxfjtxh63alfuea.dkim.amazonses.com",
+  "name": "t4z6kmvfzfxkxzwvptxfjtxh63alfuea._domainkey.notify.example.com",
+  "proxied": false,
+  "settings": {
+   "flatten_cname": false
+  },
+  "ttl": 1,
+  "type": "CNAME"
  },
  {
   "comment": "tailnet address of the pbs-guest node, reachable only by shared guests",

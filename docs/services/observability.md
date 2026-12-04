@@ -200,11 +200,11 @@ nobody can act on is noise, and the mail below quotes that link.
 its own API. The reason was the mail path under TrueNAS: it sent through the owner's Outlook account
 over **OAuth**, which no container can use. Since the NixOS cutover (2026-10-29) the script's
 `midclt call mail.send` lands in a shim ([`alerting.nix`](../../hosts/nas/alerting.nix)) that hands
-the message to `nas-notify`, which posts it to an **ntfy** topic. The bridge is still a host script:
+the message to `nas-notify`, which **mails** it through Amazon SES (email-setup). The bridge is still a host script:
 
 ```text
 vmalert (rules, :8880 on loopback) ──▶ scripts/vmalert-mail.sh (systemd timer, */15)
-                                          ├── midclt call mail.send  ──▶ nas-notify ──▶ ntfy, like
+                                          ├── midclt call mail.send  ──▶ nas-notify ──▶ SES mail, like
                                           │                              everything else on this host
                                           └── Watchdog seen? ping ──▶ healthchecks.io (mails from outside)
 ```
@@ -243,12 +243,12 @@ vmalert re-reads the rule files every minute (`-configCheckInterval`), so a merg
 | `HostMetricsSectionFailing` | `host-metrics.sh` could not collect one of its five sections for 10 min |
 | `QbittorrentPortMismatch` | qBittorrent's `listen_port` is not the port ProtonVPN forwards, and [`qbit-port-sync.sh`](../../scripts/qbit-port-sync.sh) could not fix it, for 10 min |
 | `QbittorrentPortSyncStale` | `qbit-port.prom` is missing or older than 10 min for 10 min (the `nas-qbit-port-sync` timer stopped) |
-| `UpsOnBattery` | the NAS UPS reports `OB` (no `for`: a cut shorter than the mail bridge's 15 min poll may only reach ntfy, which `power.nix` notifies directly) |
+| `UpsOnBattery` | the NAS UPS reports `OB` (no `for`: a cut shorter than the mail bridge's 15 min poll may only reach the mail `power.nix` sends directly) |
 | `UpsBatteryNotCharging` | the UPS is on mains but its charge stays under 90% for 24 h (an ageing battery) |
 | `UpsDataMissing` | no `network_ups_tools_battery_charge` from the NAS for 15 min: USB link, `upsdrv` or the exporter is gone |
 | `ResticBackupStale` | the last successful restic backup to the Storage Box is over 26 h old, or `restic.prom` is missing, for 30 min (critical) — see backup.md |
 
-**What the host rules do not cover.** Only the NAS: the Oracle hosts export CPU, memory, disk and network for the Hosts dashboard, but no rule watches them beyond `ScrapeTargetDown`, and the runner VM has no node exporter. HDD and NVMe S.M.A.R.T. alerts come from `smartd` ([`storage.nix`](../../hosts/nas/storage.nix)), which alerts through `nas-notify` (ntfy).
+**What the host rules do not cover.** Only the NAS: the Oracle hosts export CPU, memory, disk and network for the Hosts dashboard, but no rule watches them beyond `ScrapeTargetDown`, and the runner VM has no node exporter. HDD and NVMe S.M.A.R.T. alerts come from `smartd` ([`storage.nix`](../../hosts/nas/storage.nix)), which alerts through `nas-notify` (mail).
 `ScrapeTargetDown` is the stand-in for an exporter that stopped answering.
 
 ### Host metrics

@@ -157,7 +157,7 @@ groups:
           description: "The other sections still update. Run `sudo sh /mnt/apps/scripts/nas/scripts/host-metrics.sh` by hand: it prints the reason."
           runbook: "docs/services/observability.md#host-metrics"
 
-  # NUT exporter (scrape job ups). hosts/nas/power.nix already sends every power event to ntfy and
+  # NUT exporter (scrape job ups). hosts/nas/power.nix already mails every power event and
   # shuts down after 5 min on battery; these rules keep a record and catch a failing battery.
   - name: ups
     interval: 1m
@@ -168,7 +168,7 @@ groups:
           severity: warning
         annotations:
           summary: "The NAS UPS is on battery ({{ with query \"network_ups_tools_battery_charge\" }}{{ . | first | value }}{{ end }}% left)"
-          description: "Mains is out. NUT shuts the NAS down after 5 min on battery; ntfy has the live events."
+          description: "Mains is out. NUT shuts the NAS down after 5 min on battery; the live events arrive by mail."
           runbook: "docs/hardware.md#power-protection"
 
       - alert: UpsBatteryNotCharging

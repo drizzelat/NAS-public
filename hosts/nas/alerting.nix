@@ -24,4 +24,9 @@ in
   environment.systemPackages = [ midclt ];
 
   _module.args.midclt = midclt;
+
+  nas.alerts = {
+    name = "NAS";
+    from = "nas@notify.example.com";
+  };
 }

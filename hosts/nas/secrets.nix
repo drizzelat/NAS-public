@@ -9,7 +9,7 @@
       mode = "0444";
     })
     (ageSecret "runner-vm-mac" { })
-    (ageSecret "ntfy-url" { })
+    (ageSecret "alert-smtp-netrc" { }) # SES SMTP login for nas-notify (hosts/common/alerting.nix)
     (ageSecret "truenas-admin-password" { })
     (ageSecret "restic-password" { })
     (ageSecret "restic-ssh-key" { })

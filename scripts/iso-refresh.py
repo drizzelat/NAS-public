@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -25,7 +26,9 @@ from pathlib import Path
 ROOT = Path(os.environ.get("ISO_ROOT", "/mnt/data/isos"))
 REPO = Path(os.environ.get("ISO_REPO", "/mnt/apps/scripts/nas"))
 STATE = ROOT / ".iso-refresh.json"
-UA = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"  # SourceForge rejects urllib's
+UA = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0"
+# Since 2026-11 SourceForge 403s a browser UA with no browser behind it and redirects a tool UA to a mirror.
+TOOL_UA = "nas-iso-refresh/1 (Python-urllib)"
 MS_PAGE = "https://www.microsoft.com/en-us/software-download/windows11"
 WINDOWS_LANGS = {"German": "German", "English": "English", "English International": "English"}
 
@@ -44,7 +47,9 @@ def problem(msg):
 
 
 def request(url, method="GET"):
-    return urllib.request.urlopen(urllib.request.Request(url, method=method, headers={"User-Agent": UA}), timeout=60)
+    host = urllib.parse.urlsplit(url).hostname or ""
+    ua = TOOL_UA if host == "sourceforge.net" or host.endswith(".sourceforge.net") else UA
+    return urllib.request.urlopen(urllib.request.Request(url, method=method, headers={"User-Agent": ua}), timeout=60)
 
 
 def get(url):
@@ -151,7 +156,7 @@ def sourceforge_live(checksums, project, folder, stem):
     s = sums(get(checksums), "SHA256SUMS")
     f = newest(s, rf"{stem}-(.+)-amd64\.iso")
     v = re.fullmatch(rf"{stem}-(.+)-amd64\.iso", f).group(1)
-    return image(f, f"https://sourceforge.net/projects/{project}/files/{folder}/{v}/{f}/download", s[f])
+    return image(f, f"https://downloads.sourceforge.net/project/{project}/{folder}/{v}/{f}", s[f])
 
 
 def memtest():
