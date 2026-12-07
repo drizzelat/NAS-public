@@ -8,7 +8,7 @@ services:
   # Tails the Caddy access log, enriches it, and fans out: logs to VictoriaLogs,
   # derived counters to VictoriaMetrics. Adding a source = one file in vector/.
   vector:
-    image: timberio/vector:0.62.0-alpine@sha256:149c77c09aabf16a3aa543abf9cea2e2152c1d9a7d4a45669fe7ad05f4ed8b27
+    image: timberio/vector:0.63.0-alpine@sha256:de96ff111a4a060b655d75d0d2a3ced2e6d8c83399803b726e4800fc2a1dd343
     container_name: vector
     restart: unless-stopped
     logging: *default-logging
@@ -37,7 +37,7 @@ services:
       - default
 
   victorialogs:
-    image: victoriametrics/victoria-logs:v1.54.0@sha256:ee4e820cac3721f5f5d91641b950c22439593adc4224f9655e5333d5a84c1dfe
+    image: victoriametrics/victoria-logs:v1.55.0@sha256:7bec543b83cbff641e4b568c6f28d8e9cd779e4eab3add9f8806c32af23ea1e1
     container_name: victorialogs
     restart: unless-stopped
     logging: *default-logging
@@ -164,7 +164,7 @@ services:
           memory: 64M
 
   grafana:
-    image: grafana/grafana:13.3.1@sha256:0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf
+    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
     container_name: grafana
     restart: unless-stopped
     logging: *default-logging
