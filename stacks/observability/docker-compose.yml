@@ -59,7 +59,7 @@ services:
 
   # Also the scraper: -promscrape.config removes the need for a separate vmagent.
   victoriametrics:
-    image: victoriametrics/victoria-metrics:v1.157.0@sha256:322a7a92fdcc269280e9c38af94c83bc76827a31b792acbc60e44394e7f29c20
+    image: victoriametrics/victoria-metrics:v1.158.0@sha256:ba4d76cc1259e3cd11333778b303a9ba3e0929c7d6331888596abb056b31e4af
     container_name: victoriametrics
     restart: unless-stopped
     logging: *default-logging
@@ -97,7 +97,7 @@ services:
   # Evaluates the alerting rules. -notifier.blackhole: no Alertmanager; scripts/vmalert-mail.sh
   # hands alerts to the host's nas-notify. docs/services/observability.md#alerting
   vmalert:
-    image: victoriametrics/vmalert:v1.157.0@sha256:c550cfc345a1f3e130a3c78b3f5a910122448c66b3008d9a29eaa0559e9a23dd
+    image: victoriametrics/vmalert:v1.158.0@sha256:1c6ba1e3f3e627f8220f5e694ee15882958c0369b14bf2affc0d5058479950f1
     container_name: vmalert
     restart: unless-stopped
     logging: *default-logging

@@ -9,7 +9,7 @@ x-logging: &default-logging   # json-file never rotates by default. docs/runbook
 
 services:
   webtunnel-bridge:
-    image: ghcr.io/drizzelat/webtunnel-bridge:0.0.7@sha256:6220105bdba11e7414c459c0e1ef53cf60e0cc54228276a5f6385f2216159888
+    image: ghcr.io/drizzelat/webtunnel-bridge:0.0.7@sha256:0f146b0091018f21efc0b5824c02935592c6f5f730ce70fc2573b1acd6c136c2
     container_name: a1-webtunnel
     restart: unless-stopped
     logging: *default-logging
