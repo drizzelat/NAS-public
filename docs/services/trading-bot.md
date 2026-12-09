@@ -57,7 +57,9 @@ The Komodo registry account above, for pulls. The dashboard: `caddy` (`proxy_tra
 ## Notes
 
 - **Restarts are safe.** A paper run reads its positions back from the platform. A sim twin continues
-  its saved simulated account (`--resume`). Each start is a new run id in the database.
+  its saved simulated account (`--resume`). Each start is a new run id in the database. On `docker stop`
+  (SIGTERM) a run finishes its step and ends as `stopped` (grace period 30 s); only a hard kill or power
+  loss leaves a run marked `running` that no longer is.
 - **Existing holdings.** The bot refuses to start on an account that already holds the config's symbols,
   unless the config says to keep or adopt them. The Binance config adopts (the testnet hands out free coins).
 - **Healthcheck on the dashboard only** (Streamlit's `/_stcore/health`). A bot run that fails for good exits and
