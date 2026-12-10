@@ -6,7 +6,7 @@ x-logging: &default-logging   # json-file never rotates by default. docs/runbook
 
 # Each paper run next to its local-simulator twin; the pairs are compared with `tradebot fillcheck`.
 x-bot: &bot
-  image: ghcr.io/drizzelat/trading-bot:sha-741d665@sha256:b1b445750a8d20a41dc307e4ec3e112df18dc7ff27299021c91da3983d444187
+  image: ghcr.io/drizzelat/trading-bot:sha-6abda11@sha256:33c8330584a97d6d7dc5a120e3afe6c792d2693970d6fd98ae3ce9736f3a4c68
   restart: unless-stopped
   # on SIGTERM the bot finishes its current step (network calls) and ends its run as "stopped"
   stop_grace_period: 30s
