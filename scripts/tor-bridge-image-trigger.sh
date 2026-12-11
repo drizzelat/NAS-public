@@ -29,12 +29,19 @@ fi
 failed=0
 for workflow in $WORKFLOWS; do
   # --fail-with-body would be cleaner but needs curl >=7.76; capture status by hand.
-  status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
-    -H "Accept: application/vnd.github+json" \
-    -H "Authorization: Bearer $token" \
-    -H "X-GitHub-Api-Version: 2022-11-28" \
-    "https://api.github.com/repos/$REPO/actions/workflows/$workflow/dispatches" \
-    -d "{\"ref\":\"$REF\"}")" || status="curl-failed"
+  # One retry 30 s later on a 5xx or no connection: GitHub's API has brief blips; a 4xx won't heal.
+  for attempt in 1 2; do
+    status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+      -H "Accept: application/vnd.github+json" \
+      -H "Authorization: Bearer $token" \
+      -H "X-GitHub-Api-Version: 2022-11-28" \
+      "https://api.github.com/repos/$REPO/actions/workflows/$workflow/dispatches" \
+      -d "{\"ref\":\"$REF\"}")" || status="curl-failed"
+    case "$status" in
+      5??|curl-failed) [ "$attempt" = 2 ] || { echo "$now WARN: dispatch of $workflow got $status, retrying in 30 s"; sleep 30; continue; } ;;
+    esac
+    break
+  done
 
   # workflow_dispatch returns 204 No Content on success.
   if [ "$status" = "204" ]; then

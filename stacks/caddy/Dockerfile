@@ -9,7 +9,7 @@ RUN xcaddy build \
       --with github.com/hslatman/caddy-crowdsec-bouncer/http@v0.15.1 \
       --with github.com/hslatman/caddy-crowdsec-bouncer/appsec@v0.15.1 \
       --replace golang.org/x/crypto=golang.org/x/crypto@v0.60.0 \
-      --replace golang.org/x/net=golang.org/x/net@v0.63.0 \
+      --replace golang.org/x/net=golang.org/x/net@v0.64.0 \
       --replace golang.org/x/text=golang.org/x/text@v0.44.0 \
       --replace google.golang.org/grpc=google.golang.org/grpc@v1.85.0
 

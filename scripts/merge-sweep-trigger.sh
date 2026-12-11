@@ -27,15 +27,24 @@ fi
 
 # NO `inputs` block on purpose: both defaults are what this timer wants — sweep
 # mode, and the run enforcing the 05:00-06:00 window itself.
-status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
-  -H "Accept: application/vnd.github+json" \
-  -H "Authorization: Bearer $token" \
-  -H "X-GitHub-Api-Version: 2022-11-28" \
-  "https://api.github.com/repos/$REPO/actions/workflows/$WORKFLOW/dispatches" \
-  -d "{\"ref\":\"$REF\"}")" || {
-    echo "$now ERROR: curl failed to reach GitHub"
-    exit 1
-  }
+# One retry 30 s later on a 5xx or no connection: GitHub's API has brief blips; a 4xx won't heal.
+for attempt in 1 2; do
+  status="$(curl -sS -o /dev/null -w '%{http_code}' -X POST \
+    -H "Accept: application/vnd.github+json" \
+    -H "Authorization: Bearer $token" \
+    -H "X-GitHub-Api-Version: 2022-11-28" \
+    "https://api.github.com/repos/$REPO/actions/workflows/$WORKFLOW/dispatches" \
+    -d "{\"ref\":\"$REF\"}")" || status="curl-failed"
+  case "$status" in
+    5??|curl-failed) [ "$attempt" = 2 ] || { echo "$now WARN: dispatch got $status, retrying in 30 s"; sleep 30; continue; } ;;
+  esac
+  break
+done
+
+if [ "$status" = "curl-failed" ]; then
+  echo "$now ERROR: curl failed to reach GitHub"
+  exit 1
+fi
 
 # workflow_dispatch returns 204 No Content on success.
 if [ "$status" = "204" ]; then
