@@ -1,6 +1,6 @@
 # The official caddy image has neither the Cloudflare DNS provider (needed for the
 # *.example.com wildcard over DNS-01) nor a CrowdSec bouncer. docs/services/caddy.md
-FROM caddy:2.11.9-builder-alpine@sha256:86e132d1d6db8850352b2dbc15f82a4cb25363ac305ee41e11405873e5931f37 AS builder
+FROM caddy:2.11.9-builder-alpine@sha256:eb9c50343f779a125fd9d5fc3fbafcde2bafb6d61454af0bdad174f3a4eb6ae6 AS builder
 
 # Every module version is pinned, and Renovate bumps them (customManagers in renovate.json).
 # Each --replace forces a patched dependency Caddy or a plugin still pins — docs/services/caddy.md → Image.

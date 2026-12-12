@@ -8,7 +8,7 @@ x-logging: &default-logging   # json-file never rotates by default. docs/runbook
 
 services:
   obfs4-bridge:
-    image: ghcr.io/drizzelat/obfs4-bridge:0.8.1@sha256:02b09ddd844a059ea35c735f448d30d15b66a283d40de206f42bacb9195b5d62
+    image: ghcr.io/drizzelat/obfs4-bridge:0.8.1@sha256:ff6c164be90431e2355f5b28e6865f6ac62510abad3d764c4745c9ddb18160cd
     container_name: a1-tor-bridge
     restart: unless-stopped
     logging: *default-logging
