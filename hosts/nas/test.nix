@@ -109,6 +109,14 @@ pkgs.testers.runNixOSTest {
         for share in ["user2", "shared", "user1", "roms", "isos"]:
             nas.succeed(f"testparm -s 2>/dev/null | grep -F '[{share}]'")
 
+    with subtest("user1's SSH is chrooted SFTP, other users are not"):
+        nas.wait_for_unit("sshd.service")
+        out = nas.succeed("sshd -T -C user=user1,host=laptop,addr=192.0.2.1").lower()  # 10.x prints CamelCase
+        assert "chrootdirectory /mnt/data/backups" in out, out
+        assert "forcecommand internal-sftp -d /xps15" in out, out
+        out = nas.succeed("sshd -T -C user=truenas_admin,host=laptop,addr=192.0.2.1").lower()
+        assert "chrootdirectory none" in out, out
+
     with subtest("timers"):
         for t in timers:
             nas.succeed(f"systemctl is-active {t}.timer")

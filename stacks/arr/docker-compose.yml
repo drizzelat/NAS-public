@@ -8,7 +8,7 @@ x-logging: &default-logging   # json-file never rotates by default. docs/runbook
 
 services:
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls170@sha256:2806c9b763810589c42157730d547c293639e55c7610e9f5069314854639ec48
+    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls172@sha256:425932f2e287921add8ce5378730de5120e4375f697006d948f1cd6abc209f67
     container_name: prowlarr
     security_opt:
       - no-new-privileges=true
@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls328@sha256:044788f5508b7f67a3e0368cdd142c77c4d4cd5aec2efaba53e1a68b6b6231e7
+    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls330@sha256:aadd795db4c32fd8a94afce373491d37e8030a1c876b845b5eb37f18e79b9bda
     container_name: radarr
     security_opt:
       - no-new-privileges=true
@@ -76,7 +76,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   bazarr:
-    image: lscr.io/linuxserver/bazarr:v1.6.2-ls374@sha256:b3db4247d3afa0c68bc5aa311bedd67b1caf4b3eabc3a85577682970435d5013
+    image: lscr.io/linuxserver/bazarr:v1.6.2-ls376@sha256:0cefde35456b7091f6431186d125f70b979584f1761b88e06656384a8e53fada
     container_name: bazarr
     security_opt:
       - no-new-privileges=true
@@ -99,7 +99,7 @@ services:
     restart: unless-stopped
     logging: *default-logging
   unpackerr:
-    image: ghcr.io/unpackerr/unpackerr:v1.0.1@sha256:22b4693fbeaae4bd927905d63b59b8f67b4a1446682d965ac876c61a48976658
+    image: ghcr.io/unpackerr/unpackerr:v1.1.0@sha256:36c5d4a0ecb691ad2ac61f2c40741c7b906fa0a26f83786ef79819c076d5472c
     container_name: unpackerr
     security_opt:
       - no-new-privileges=true
