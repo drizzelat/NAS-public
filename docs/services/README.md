@@ -25,6 +25,8 @@ One file per service. File name matches the stack folder name under `stacks/`.
 | [NAS periphery](nas-periphery.md) | `stacks/nas-periphery/` (applied by the hourly periphery timer, not by Komodo) | Komodo periphery on the NAS |
 | [Mealie](mealie.md) | `stacks/mealie/` | Recipe manager and meal planner (public via Authentik OIDC) |
 | [Observability](observability.md) | `stacks/observability/` | Vector + VictoriaLogs + VictoriaMetrics + Grafana — traffic and service analytics; replaced GoAccess |
+| [Postbox](postbox.md) | `stacks/postbox/` | Deliberately-vulnerable Hack.lu CTF 2026 demo (XS-Search); public, contained (egress-less bot, no public `/report`) |
+| [Open WebUI](open-webui.md) | `stacks/open-webui/` | Private AI chat, LAN-only; the model runs on the gaming PC (pc-local-ai) |
 | [Proxmox Backup Server](pbs.md) | `stacks/pbs/` | PBS 4 as the backup target for a remote PVE host, which reaches it through an outbound SSH tunnel |
 | [PBS guest node](pbs-guest.md) | `stacks/pbs-guest/` | Tailscale node forwarding only the PVE UI and PBS ports, to be shared with one guest |
 | [RomM](romm.md) | `stacks/romm/` | Retro game library — browser emulation (EmulatorJS) + SMB share for GameCube/Wii/Switch |

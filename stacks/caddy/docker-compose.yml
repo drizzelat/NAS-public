@@ -41,7 +41,7 @@ services:
     # sends a short name Docker DNS lacks (crowdsec, while it is down) to Cloudflare, and
     # the bouncer kept that keep-alive connection after crowdsec came back (2026-09-25).
     dns_search: .
-    # This stack DEFINES all 19 proxy_* networks; every other stack consumes them as
+    # This stack DEFINES all 21 proxy_* networks; every other stack consumes them as
     # external. Adding one is docs/network.md -> Adding a New Stack.
     networks:
       - proxy_network
@@ -53,6 +53,7 @@ services:
       - proxy_kuma
       - proxy_mealie
       - proxy_observability
+      - proxy_open-webui
       - proxy_pbs
       - proxy_arr
       - proxy_books
@@ -63,6 +64,7 @@ services:
       - proxy_romm
       - proxy_syncthing
       - proxy_trading-bot
+      - proxy_postbox
 
   # Lives in this stack because the bouncer it serves is compiled into Caddy. See docs/services/caddy.md.
   crowdsec:
@@ -167,6 +169,8 @@ networks:
     name: proxy_mealie
   proxy_observability:
     name: proxy_observability
+  proxy_open-webui:
+    name: proxy_open-webui
   proxy_pbs:
     name: proxy_pbs
   proxy_arr:
@@ -194,3 +198,5 @@ networks:
     name: proxy_syncthing
   proxy_trading-bot:
     name: proxy_trading-bot
+  proxy_postbox:
+    name: proxy_postbox

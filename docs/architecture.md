@@ -203,6 +203,8 @@ flowchart LR
   romm["romm<br>retro games + SMB share"]
   craft["infinite-craft<br>recipe crawler + graph page"]
   tradebot["trading-bot<br>paper trading + dashboard"]
+  openwebui["open-webui<br>private AI chat"]
+  gamingpc(["Gaming PC<br>Gemma 4 on the GPU, often off"])
   truenas["NAS host<br>not a stack, no vhost"]
   runner["github-runner<br>no web UI"]
   snowflake["snowflake<br>Tor proxy, host network"]
@@ -225,6 +227,8 @@ flowchart LR
   caddy --> romm
   caddy --> craft
   caddy -->|"Authentik forward auth"| tradebot
+  caddy --> openwebui
+  openwebui -.->|":18100, PC firewall admits only the NAS"| gamingpc
   craft -.->|"crawl, off by default"| nealfun
   tradebot -.->|"market data, paper orders"| brokers
   caddy -->|"host :8123"| ha

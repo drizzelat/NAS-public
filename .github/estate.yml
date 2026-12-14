@@ -12,7 +12,7 @@ hosts:
   #   docs/network.md                             the Access control section names every host
   public:
     # Orange cloud: the VPS forwards these only when the peer is a Cloudflare edge address.
-    cloudflare: [auth, files, immich, mealie]
+    cloudflare: [auth, files, immich, mealie, postbox]
     # Gray cloud.
     direct: [jellyfin]
   # Every other NAS vhost: LAN and tailnet only. Consumers: the Caddyfile (a block that imports
@@ -20,6 +20,7 @@ hosts:
   lan_only:
     - adguard
     - bazarr
+    - chat
     - craft
     - games
     - grafana

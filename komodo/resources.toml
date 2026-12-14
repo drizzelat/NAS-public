@@ -55,7 +55,7 @@ name = "Deploy owned stacks if changed"
 # Plain names only, exactly komodo/owned-stacks (scripts/komodo/check-owned.sh enforces both). Never a
 # wildcard or a regex: a Stack that was never deployed counts as changed, so "*" would adopt all 24.
 executions = [
-  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "a1-vps-node-exporter, a1-vps-ntp, a1-vps-tor-bridge, a1-vps-webtunnel, a1-vps-kuma, micro-vps-node-exporter, micro-vps-ingress, mealie, romm, books, games, files, immich, arr, downloads, jellyfin, conduit, snowflake, observability, kuma, authentik, adguard, pbs, pbs-guest, caddy, infinite-craft, homeassistant, syncthing, trading-bot" },
+  { execution.type = "BatchDeployStackIfChanged", execution.params.pattern = "a1-vps-node-exporter, a1-vps-ntp, a1-vps-tor-bridge, a1-vps-webtunnel, a1-vps-kuma, micro-vps-node-exporter, micro-vps-ingress, mealie, open-webui, romm, books, games, files, immich, arr, downloads, jellyfin, conduit, snowflake, observability, kuma, authentik, adguard, pbs, pbs-guest, caddy, infinite-craft, homeassistant, syncthing, trading-bot, postbox" },
 ]
 
 # The runner's own deploy path: no CI job deploys the runner it runs on. Hourly, and the
@@ -253,6 +253,24 @@ MEALIE_DB_PW=[[MEALIE__MEALIE_DB_PW]]
 MEALIE_ADMIN_EMAIL=[[MEALIE__MEALIE_ADMIN_EMAIL]]
 MEALIE_OIDC_CLIENT_ID=[[MEALIE__MEALIE_OIDC_CLIENT_ID]]
 MEALIE_OIDC_CLIENT_SECRET=[[MEALIE__MEALIE_OIDC_CLIENT_SECRET]]
+"""
+
+[[stack]]
+name = "open-webui"
+[stack.config]
+server = "nas"
+linked_repo = "nas"
+run_directory = "stacks/open-webui"
+file_paths = ["docker-compose.yml"]
+project_name = "open-webui"
+auto_pull = true
+destroy_before_deploy = false
+webhook_enabled = true
+environment = """
+WEBUI_SECRET_KEY=[[OPEN_WEBUI__WEBUI_SECRET_KEY]]
+WEBUI_ADMIN_EMAIL=[[OPEN_WEBUI__WEBUI_ADMIN_EMAIL]]
+WEBUI_ADMIN_PASSWORD=[[OPEN_WEBUI__WEBUI_ADMIN_PASSWORD]]
+LLM_API_KEY=[[OPEN_WEBUI__LLM_API_KEY]]
 """
 
 [[stack]]
@@ -603,3 +621,18 @@ environment = """
 APP_ID=[[GITHUB_RUNNER__APP_ID]]
 APP_PRIVATE_KEY=[[GITHUB_RUNNER__APP_PRIVATE_KEY]]
 """
+
+[[stack]]
+name = "postbox"
+[stack.config]
+server = "nas"
+linked_repo = "nas"
+run_directory = "stacks/postbox"
+file_paths = ["docker-compose.yml"]
+project_name = "postbox"
+auto_pull = true
+destroy_before_deploy = false
+webhook_enabled = true
+# Built from the repo (no image pins), so a plain DeployStack would reuse the old images. Rebuild
+# from the freshly-pulled source first, so edits under stacks/postbox/ actually ship on deploy.
+pre_deploy.command = "docker compose -p postbox build"

@@ -8,6 +8,7 @@ a1-vps-kuma
 micro-vps-node-exporter
 micro-vps-ingress
 mealie
+open-webui
 romm
 books
 games
@@ -29,3 +30,4 @@ infinite-craft
 homeassistant
 syncthing
 trading-bot
+postbox

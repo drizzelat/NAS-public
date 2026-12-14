@@ -1,0 +1,18 @@
+[
+  {
+    "id": "gemma-4",
+    "base_model_id": null,
+    "name": "Gemma 4 (quick)",
+    "meta": { "description": "Quick answers, no thinking. Runs on the PC.", "capabilities": { "vision": false, "builtin_tools": false } },
+    "params": {},
+    "is_active": true
+  },
+  {
+    "id": "gemma-4-thinking",
+    "base_model_id": "gemma-4",
+    "name": "Gemma 4 (thinking)",
+    "meta": { "description": "Thinks first: better for hard questions and code, takes up to a few minutes. Runs on the PC.", "capabilities": { "vision": false, "builtin_tools": false } },
+    "params": { "custom_params": { "chat_template_kwargs": { "enable_thinking": true } } },
+    "is_active": true
+  }
+]

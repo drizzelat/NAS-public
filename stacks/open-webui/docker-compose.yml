@@ -1,0 +1,77 @@
+x-logging: &default-logging   # json-file never rotates by default. docs/runbooks/setup-operations/new-service.md
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  open-webui:
+    # -slim: no bundled speech or embedding models. The model itself runs on the PC.
+    image: ghcr.io/open-webui/open-webui:v0.14.0-slim@sha256:a1f53f3eef2c36ea9881940691eeed6a99fea48288485b78a8d3eba860814a1e
+    container_name: open-webui
+    restart: unless-stopped
+    logging: *default-logging
+    user: 568:568
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges=true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health | jq -e '.status == true'"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 120s
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 1536M
+    networks:
+      - proxy_open-webui
+    volumes:
+      - /mnt/apps/open-webui:/app/backend/data
+    environment:
+      TZ: Europe/Berlin
+      HOME: /app/backend/data
+      WEBUI_URL: https://chat.example.com
+      CORS_ALLOW_ORIGIN: https://chat.example.com
+      WEBUI_SESSION_COOKIE_SECURE: "true"
+      WEBUI_AUTH_COOKIE_SECURE: "true"
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+      # First start only: creates the admin account. Nobody else can sign up.
+      WEBUI_ADMIN_NAME: user1
+      WEBUI_ADMIN_EMAIL: ${WEBUI_ADMIN_EMAIL}
+      WEBUI_ADMIN_PASSWORD: ${WEBUI_ADMIN_PASSWORD}
+      ENABLE_SIGNUP: "false"
+      # This file wins over the admin panel: settings changed there are gone after a restart.
+      ENABLE_PERSISTENT_CONFIG: "false"
+      # The PC's llama-server. Its firewall admits only the NAS: docs/runbooks/setup-operations/pc-local-ai.md
+      OPENAI_API_BASE_URL: http://192.168.1.39:18100/v1
+      OPENAI_API_KEY: ${LLM_API_KEY}
+      ENABLE_OLLAMA_API: "false"
+      DEFAULT_MODELS: gemma-4
+      SYSTEM_MODEL_EXTERNAL: gemma-4   # chat titles: never with the thinking variant
+      # The PC is often off: do not let the page wait for it. Answers may take minutes when thinking.
+      AIOHTTP_CLIENT_TIMEOUT_OPENAI_MODEL_LIST: "3"
+      AIOHTTP_CLIENT_TIMEOUT: "1800"
+      # Attached files go into the chat whole; the alternative needs an embedding model on the N100.
+      BYPASS_EMBEDDING_AND_RETRIEVAL: "true"
+      RAG_EMBEDDING_ENGINE: openai
+      # The model holds 32k tokens: summarize older messages before a long chat hits that.
+      ENABLE_CONTEXT_COMPACTION: "true"
+      CONTEXT_COMPACTION_TOKEN_THRESHOLD: "20000"
+      # Each of these is an extra request to the PC after every answer.
+      ENABLE_FOLLOW_UP_GENERATION: "false"
+      ENABLE_TAGS_GENERATION: "false"
+      ENABLE_AUTOCOMPLETE_GENERATION: "false"
+      # Chat only: no code on the server, no scheduled jobs, no sharing to the outside.
+      ENABLE_CODE_INTERPRETER: "false"
+      ENABLE_AUTOMATIONS: "false"
+      ENABLE_PIP_INSTALL_FRONTMATTER_REQUIREMENTS: "false"
+      ENABLE_COMMUNITY_SHARING: "false"
+      ENABLE_VERSION_UPDATE_CHECK: "false"
+
+networks:
+  proxy_open-webui:
+    external: true
