@@ -232,7 +232,7 @@ flowchart LR
   craft -.->|"crawl, off by default"| nealfun
   tradebot -.->|"market data, paper orders"| brokers
   caddy -->|"host :8123"| ha
-  caddy -->|"pbs., pve., hedgedoc. and task1-/task2-wildcam./traefik."| pbs
+  caddy -->|"pbs., pve., hedgedoc. and task1-/task2-/task3-wildcam./traefik."| pbs
   immich -.->|"OIDC"| authentik
   files -.->|"OIDC"| authentik
   mealie -.->|"OIDC"| authentik
@@ -412,7 +412,7 @@ flowchart TB
 ```mermaid
 flowchart LR
   subgraph nashost["NAS"]
-    apps[("apps pool<br>1 NVMe, no redundancy<br>config + databases")]
+    apps[("apps pool<br>NVMe + SATA SSD mirror<br>config + databases")]
     data[("data pool<br>2 × 4 TB HDD mirror<br>photos · documents · SMB · media")]
     snaps["sanoid snapshots<br>apps every 4 h, data daily"]
     replica[("replica pool<br>1 × 128 GB SATA SSD<br>copy of apps")]
@@ -453,9 +453,9 @@ flowchart LR
 ```
 
 - **Three layers of backup:** local ZFS snapshots for a quick restore, a copy of `apps` on a
-  second SSD every 4 hours for losing the NVMe, and a nightly encrypted push to a Hetzner Storage
-  Box (restic) for losing the machine. The `apps` pool is a single NVMe with no redundancy, which is
-  why all of it is snapshotted, copied locally and backed up offsite — storage.md,
+  separate SSD every 4 hours for losing the pool, and a nightly encrypted push to a Hetzner Storage
+  Box (restic) for losing the machine. The `apps` pool is an NVMe + SATA SSD mirror, so one dead disk
+  needs no restore — storage.md,
   local replica, backup.
 - **Databases are dumped, not just snapshotted.** Every container labelled `nas.backup.dump=true` is
   discovered and dumped, on the NAS and on the A1, into a dataset restic then carries offsite —

@@ -31,6 +31,14 @@ scrape_configs:
       - targets: ["192.168.1.111:9199"]
         labels: {host: nas}
 
+  # smartctl_exporter on the NAS host (hosts/nas/monitoring.nix), same reach as ups. It caches
+  # smartctl for 60 s, so a faster scrape only repeats samples. Rules: group disks in alerts.yml.
+  - job_name: smartctl
+    scrape_interval: 1m
+    static_configs:
+      - targets: ["192.168.1.111:9633"]
+        labels: {host: nas}
+
   # Needs prometheus.listen_addr 0.0.0.0 in the crowdsec config on the host — it
   # defaults to 127.0.0.1. See docs/services/observability.md.
   - job_name: crowdsec

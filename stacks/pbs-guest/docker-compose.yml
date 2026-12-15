@@ -138,6 +138,23 @@ configs:
             }
           }
         }
+        @task3 host task3-wildcam.example.com
+        handle @task3 {
+          reverse_proxy https://pbs-tunnel:6443 {
+            transport http {
+              tls_insecure_skip_verify
+            }
+          }
+        }
+        @task3traefik host task3-traefik.example.com
+        handle @task3traefik {
+          rewrite @not_dashboard /dashboard{uri}
+          reverse_proxy https://pbs-tunnel:6443 {
+            transport http {
+              tls_insecure_skip_verify
+            }
+          }
+        }
         @not_dashboard not path /api /api/* /dashboard /dashboard/*   # -traefik names: everything else goes to the dashboard
         handle {
           abort

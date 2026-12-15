@@ -56,9 +56,9 @@ Kept in the vault (`scripts/secrets.sh edit immich`); `scripts/secrets.sh push i
 - Uses the custom `ghcr.io/immich-app/postgres` image (**Postgres 18** + pgvecto/VectorChord extension, bespoke `18-vectorchordX.Y.Z` tag — exact pin in the compose file) — do not swap for a plain Postgres image.
 - **No init containers.** The TrueNAS-import leftovers `pgvecto_upgrade` (a Postgres *major*-version upgrade helper) and `permissions` (a `root` volume-chown pass) were removed — both ran on every deploy, and an unattended data-mutating Postgres upgrade in the normal deploy path is a data-loss path. A Postgres major bump is now a deliberate manual step: postgres-major-upgrade runbook.
 - **Immich's own schema migrations** still run automatically inside `immich-server` at startup — that is unrelated to the removed helper.
-- **Volume ownership is no longer fixed at boot.** The named volumes (`cli-temp-storage`, `ml-cache`, `redis-data`) are already `568:568` on disk. If they are ever recreated from scratch (disaster recovery, `docker volume rm`), Docker makes them `root:root` and the containers — which run as `568:568` — cannot write. Chown them by hand after any recreate; see Restore from backup below.
+- **Volume ownership is no longer fixed at boot.** If the named volumes (`cli-temp-storage`, `ml-cache`, `redis-data`) are ever recreated from scratch (host migration, disaster recovery, `docker volume rm`), Docker can make them `root:root`, and the containers — which run as `568:568` — cannot write. Chown them by hand after any recreate; see Restore from backup below. The containers stay `healthy` either way, so check with a real search.
 - Hardware transcoding via Intel iGPU requires `/dev/dri` and group IDs 44 (video) and 107 (render) added to the container.
-- Machine-learning container has no exposed port — it is only reachable internally via `http://machine-learning:32002`.
+- Machine-learning container has no exposed port — it is only reachable internally via `http://machine-learning:3003`.
 
 ## First-time UI setup
 
@@ -72,7 +72,7 @@ After the stack is up, do this in the Immich web UI:
    only 403 anyway. **Leave the local admin password set** — it is the LAN/tailnet break-glass for
    an Authentik outage.
 5. **Storage template** — Settings → **Storage Template**: enable and pick a folder layout before importing photos (re-running it on a large library is slow).
-6. **Machine learning** — Settings → confirm the ML server URL `http://machine-learning:32002` and enable facial recognition / smart search as wanted.
+6. **Machine learning** — Settings → confirm the ML server URL `http://machine-learning:3003` (the saved setting overrides `IMMICH_MACHINE_LEARNING_URL` from the compose file) and enable facial recognition / smart search as wanted.
 7. **Mobile app** — install the app, point it at `https://immich.example.com`, log in (via Authentik), enable **background backup** for the camera roll.
 
 ## Smart Search CLIP model
@@ -140,5 +140,6 @@ in **both German and English**, so it uses a language-flexible model.
 
 - **DB won't start / "extension not found"** → wrong Postgres image; must be the pgvecto/VectorChord one.
 - **No hardware transcode or ML acceleration** → `/dev/dri` passthrough + group IDs 44 (video) / 107 (render).
-- **ML errors but no obvious endpoint** → machine-learning has no exposed port; reachable only internally at `http://machine-learning:32002`.
+- **ML errors but no obvious endpoint** → machine-learning has no exposed port; reachable only internally at `http://machine-learning:3003`.
+- **Context search fails and new photos get no faces or OCR, while every container is healthy** → look for `PermissionError: … '/mlcache/…'` in the machine-learning log. The `ml-cache` volume was recreated as `root:root`, so no model can be downloaded. Chown it (Restore from backup, step 3); no restart needed. The first search then waits a few minutes for the model download. Afterwards run **Missing** for Smart Search, Face Detection and OCR under Admin → Jobs.
 - **Public login fails** → Immich is public via its native Authentik OAuth/OIDC connector; if Authentik is down, OIDC login fails (local accounts are the fallback).

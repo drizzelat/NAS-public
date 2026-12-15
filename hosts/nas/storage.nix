@@ -1,5 +1,5 @@
 # ZFS: apps + data, imported by our own unit. No extraPools (its zfs-sync-<pool> unit
-# sets nixos:shutdown-time on every shutdown), no autotrim/trim, no zpool upgrade.
+# sets nixos:shutdown-time on every shutdown), no trim timer, no zpool upgrade.
 {
   config,
   lib,
@@ -132,7 +132,7 @@ in
   # Same as zfs-import-pools: a ZFS package bump made the switch stop it, and with it this target.
   systemd.services.zfs-mount.restartIfChanged = false;
 
-  # TrueNAS has autotrim off and no trim task; keep the pools as they are. fstrim
+  # No trim timer: the SSD pools (apps, replica) have autotrim=on as a pool property. fstrim
   # would walk ZFS mounts from mountinfo too, so limit it to the boot SSD's fstab.
   services.zfs.trim.enable = false;
   systemd.services.fstrim.serviceConfig.ExecStart = lib.mkForce [

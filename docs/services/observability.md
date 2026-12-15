@@ -228,7 +228,7 @@ vmalert re-reads the rule files every minute (`-configCheckInterval`), so a merg
 | Rule | Fires when |
 | ---- | ---------- |
 | `Watchdog` | always; the heartbeat above, never mailed |
-| `MetricsStoreDiskLow` / `LogStoreDiskLow` | the store has under 10% of its filesystem free for 15 min — the `apps` pool is one NVMe with no redundancy |
+| `MetricsStoreDiskLow` / `LogStoreDiskLow` | the store has under 10% of its filesystem free for 15 min — the `apps` pool is ~223 GB, shared with every database |
 | `DownloadsDiskLow` | under 100 GB free where qBittorrent writes, for 30 min |
 | `ScrapeTargetDown` | any scrape target has been `up == 0` for 10 min |
 | `CrowdSecDecisionSpike` | local (non-CAPI) decisions jump more than 20 above the last hour's average |
@@ -239,6 +239,9 @@ vmalert re-reads the rule files every minute (`-configCheckInterval`), so a merg
 | `NvmeWearHigh` | an NVMe drive has used 80% or more of its rated endurance for 1 h |
 | `NvmeCriticalWarning` | an NVMe drive's own critical-warning flags are non-zero for 5 min |
 | `NvmeTemperatureHigh` | an NVMe drive is at 70 °C or more for 15 min |
+| `SmartHealthFailed` | any disk's own SMART verdict is FAILED for 10 min (critical) |
+| `DiskSectorDefects` | a disk's raw reallocated (5), pending (197) or offline-uncorrectable (198) sector count is above 0 for 30 min; mailed once per disk and attribute |
+| `DiskSectorDefectsGrowing` | one of those counts is higher than 24 h ago, compared by disk serial (critical); stays firing for a day after each rise, silent for the first day of history |
 | `HostMetricsStale` | `host.prom` on any host is older than 15 min for 10 min, or the NAS's is missing (that file only: other textfiles no longer mask it) |
 | `HostMetricsSectionFailing` | `host-metrics.sh` could not collect one of its five sections for 10 min |
 | `QbittorrentPortMismatch` | qBittorrent's `listen_port` is not the port ProtonVPN forwards, and [`qbit-port-sync.sh`](../../scripts/qbit-port-sync.sh) could not fix it, for 10 min |
@@ -248,7 +251,7 @@ vmalert re-reads the rule files every minute (`-configCheckInterval`), so a merg
 | `UpsDataMissing` | no `network_ups_tools_battery_charge` from the NAS for 15 min: USB link, `upsdrv` or the exporter is gone |
 | `ResticBackupStale` | the last successful restic backup to the Storage Box is over 26 h old, or `restic.prom` is missing, for 30 min (critical) — see backup.md |
 
-**What the host rules do not cover.** Only the NAS: the Oracle hosts export CPU, memory, disk and network for the Hosts dashboard, but no rule watches them beyond `ScrapeTargetDown`, and the runner VM has no node exporter. HDD and NVMe S.M.A.R.T. alerts come from `smartd` ([`storage.nix`](../../hosts/nas/storage.nix)), which alerts through `nas-notify` (mail).
+**What the host rules do not cover.** Only the NAS: the Oracle hosts export CPU, memory, disk and network for the Hosts dashboard, but no rule watches them beyond `ScrapeTargetDown`, and the runner VM has no node exporter. `smartd` ([`storage.nix`](../../hosts/nas/storage.nix)) also mails through `nas-notify`, but only once per problem ("No additional messages"); the `disks` rules above catch what it says once and then stays quiet about. SMART attributes are vendor-specific: the rules use only 5/197/198 and the drive's own verdict, not spare-space counters like 232.
 `ScrapeTargetDown` is the stand-in for an exporter that stopped answering.
 
 ### Host metrics
@@ -326,7 +329,10 @@ admits them only from the Docker bridges (`br-*`), so VictoriaMetrics reaches th
 `192.168.1.111` and the LAN does not. Only the NUT exporter is scraped (job `ups`, path
 `/ups_metrics`, label `host: nas`); it exports `battery.charge`, `battery.runtime`, `ups.load`,
 `ups.realpower` and `ups.status` (`nutVariables`: its default set asks for voltages the 3S lacks).
-The ZFS and SMART exporters still have no job: `host.prom` covers those today.
+The SMART exporter is scraped as job `smartctl` (every 1 min, label `host: nas`): every disk
+`smartctl --scan` finds, with `smartctl_device_attribute` (one series per attribute and
+`attribute_value_type` raw/value/worst/thresh) and `smartctl_device` (model, serial). The ZFS exporter
+still has no job: `host.prom` covers pools today.
 
 **On each Oracle host** (once, after the node-exporter stack has deployed, which also pulls the clone):
 
@@ -373,7 +379,7 @@ Prove it: `sudo docker stop vmalert`, run the bridge once by hand (`sudo sh /mnt
 The derived counters are why the two differ: raw request lines age out at 90d, but traffic volume
 and status trends stay queryable for a year at a tiny fraction of the disk.
 
-`apps` is a 250GB NVMe with **no redundancy** (storage.md). Logs are the only
+`apps` is a ~223 GB mirror shared with every database (storage.md). Logs are the only
 real growth risk here; metrics at this cardinality run on the order of a gigabyte a year. Revisit
 both numbers after a month of real figures rather than guessing now.
 

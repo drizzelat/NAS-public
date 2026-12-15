@@ -37,7 +37,7 @@ services:
       DB_DATABASE_NAME: immich
       REDIS_HOSTNAME: redis
       REDIS_PASSWORD: ${REDIS_PW}
-      IMMICH_MACHINE_LEARNING_URL: http://machine-learning:32002
+      IMMICH_MACHINE_LEARNING_URL: http://machine-learning:3003
       IMMICH_PORT: "30041"
     networks:
       - default

@@ -1,4 +1,4 @@
-# The NixOS boot SSD (the TrueNAS one stays connected as the rollback until the soak ends).
+# The NixOS boot SSD. Replacing it: docs/runbooks/incident-response/boot-ssd-swap.md
 { modulesPath, ... }:
 {
   imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
@@ -16,13 +16,14 @@
   ];
   boot.kernelModules = [ "kvm-intel" ];
 
-  # Labels, set when partitioning at install; no disk identifiers in git.
+  # Names, set when partitioning at install; no disk identifiers in git. /boot goes by GPT
+  # partition name: the runner VM's zvol also has a filesystem labelled BOOT.
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
     fsType = "ext4";
   };
   fileSystems."/boot" = {
-    device = "/dev/disk/by-label/BOOT";
+    device = "/dev/disk/by-partlabel/nas-esp";
     fsType = "vfat";
     options = [
       "fmask=0077"

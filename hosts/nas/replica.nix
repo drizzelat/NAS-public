@@ -1,5 +1,5 @@
-# Local replica of apps on the old TrueNAS boot SSD (pool `replica`, mountpoint none): after an
-# NVMe loss, apps comes back by a local zfs send. Docs: docs/runbooks/backup-restore/local-replica.md
+# Local replica of apps on the old TrueNAS boot SSD (pool `replica`, mountpoint none): if the
+# apps mirror is lost, apps comes back by a local zfs send. Docs: docs/runbooks/backup-restore/local-replica.md
 {
   config,
   lib,

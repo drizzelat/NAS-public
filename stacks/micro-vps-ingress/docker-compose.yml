@@ -30,7 +30,7 @@ services:
     # Bump `config-rev` whenever nginx/nginx.conf changes. The file is read at start only,
     # and a content change does not alter the compose hash, so nothing else recreates it.
     labels:
-      - "config-rev=2026-09-30-conf-file"
+      - "config-rev=2026-12-15-postbox-sni"
     # A directory, not the file: a git pull replaces the file with a new inode, and a
     # single-file bind keeps showing the old one.
     command: ["nginx", "-c", "/etc/nginx/ingress/nginx.conf", "-g", "daemon off;"]

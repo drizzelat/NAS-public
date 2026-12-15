@@ -11,7 +11,7 @@ RUN xcaddy build \
       --replace golang.org/x/crypto=golang.org/x/crypto@v0.61.0 \
       --replace golang.org/x/net=golang.org/x/net@v0.65.0 \
       --replace golang.org/x/text=golang.org/x/text@v0.45.0 \
-      --replace google.golang.org/grpc=google.golang.org/grpc@v1.85.1
+      --replace google.golang.org/grpc=google.golang.org/grpc@v1.86.0
 
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
 # Upstream rebuilds this base only with its Alpine base, so repo fixes lag; take them at build time.
