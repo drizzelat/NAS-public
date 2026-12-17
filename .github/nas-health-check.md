@@ -258,8 +258,10 @@ source the check names, then allow slack — **cadence + 2 h** for hourly/daily 
 
 10. **Suspicious external traffic, last 24 h** — the Caddy access log is the only record
     of what reached the edge. Needs `GRAFANA_TOKEN` (Viewer service account); unset →
-    **SKIP**. Query VictoriaLogs through Grafana's datasource proxy — the stores publish
-    no host port.
+    **SKIP**. Query VictoriaLogs through Grafana's `/api/ds/query`, the plugin's own query
+    path — the stores publish no host port. Not the datasource proxy
+    (`/api/datasources/proxy/uid/victorialogs/...`): plugin 0.36+ answers it `403 plugin proxy
+    route access denied` for anything below Admin.
 
     **`--resolve` to the NAS LAN IP.** `grafana.example.com`
     is LAN-only in Caddy but still resolves *publicly* to Cloudflare, so a runner whose
@@ -269,11 +271,20 @@ source the check names, then allow slack — **cadence + 2 h** for hourly/daily 
     `docs/network.md`, like every other value here:
 
     ```bash
-    q() { curl -fsS --resolve "grafana.example.com:443:<nas-lan-ip>" \
-      -H "Authorization: Bearer $GRAFANA_TOKEN" -G \
-      "https://grafana.example.com/api/datasources/proxy/uid/victorialogs/select/logsql/query" \
-      --data-urlencode "query=$1" --data-urlencode "limit=${2:-20}"; }
+    q() { jq -n --arg e "$1" '{from:"now-24h", to:"now", queries:[{refId:"A", queryType:"stats",
+        datasource:{type:"victoriametrics-logs-datasource", uid:"victorialogs"}, expr:$e}]}' \
+      | curl -sS --fail-with-body --resolve "grafana.example.com:443:<nas-lan-ip>" \
+          -H "Authorization: Bearer $GRAFANA_TOKEN" -H "Content-Type: application/json" \
+          --data-binary @- "https://grafana.example.com/api/ds/query" \
+      | jq -r '.results.A | (.error // empty),
+          (.frames[]? | .schema.fields[-1] as $f | .data.values[-1][0] as $v
+           | ($f.labels // {} | del(.__name__) | to_entries | map("\(.key)=\(.value)") | join(" "))
+             + "\t" + ($v | tostring))' | head -n "${2:-20}"; }
     ```
+
+    Every query below must end in a `stats` pipe (`queryType: "stats"`): the window lives in
+    `_time:` inside the query, and each output line is one group's labels, a tab, its count.
+    No output means no matching rows; a line without a tab is the plugin's error.
 
     The certificate validates without `-k`: it is Caddy's own wildcard, and `--resolve`
     changes where the connection goes, not the name being verified.

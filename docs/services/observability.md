@@ -460,6 +460,11 @@ both numbers after a month of real figures rather than guessing now.
   The *Off-LAN share* numerator carries `or vector(0)`: with Kuma subtracted the remaining outside
   traffic is a dozen requests a day, so the numerator is genuinely empty most of the time and the
   panel would otherwise read *No data* rather than 0%.
+- **Scripts read VictoriaLogs through `/api/ds/query`, not the datasource proxy.** Since plugin
+  0.36 (`GF_INSTALL_PLUGINS` is unpinned, so any Grafana restart can pull a new one) the proxy
+  `/api/datasources/proxy/uid/victorialogs/...` answers `403 plugin proxy route access denied` to
+  every role below Admin. `POST /api/ds/query` with `datasource.uid: victorialogs` works for a
+  Viewer token; `.github/nas-health-check.md` check 10 has a working helper.
 - **The VictoriaLogs datasource's `queryType` decides the frame shape, and a wrong one fails
   silently.** A LogsQL query with a `stats` pipe needs `queryType: "stats"`; with `"instant"`,
   `"range"` or `"table"` the plugin returns a *logs* frame (`Time`/`Line`/`labels`, zero

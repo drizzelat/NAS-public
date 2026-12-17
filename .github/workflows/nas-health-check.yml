@@ -51,11 +51,8 @@ jobs:
           KOMODO_API_KEY: ${{ secrets.KOMODO_READ_API_KEY }}
           KOMODO_API_SECRET: ${{ secrets.KOMODO_READ_API_SECRET }}
           NAS_SSH_KEY_FILE: ${{ runner.temp }}/nas_health_ssh_key
-          # Read-only Grafana service account (Viewer), for the two Edge checks: the
-          # log and metric stores publish no host port, so the datasource proxy is the
-          # only way in. Unset → those checks SKIP, they do not fail the run. No URL
-          # variable: the checklist derives host + LAN IP from docs/network.md and
-          # --resolves, because the name resolves publicly to Cloudflare.
+          # Viewer service account for the two Edge checks (stores publish no host port). Unset → SKIP.
+          # Host + LAN IP come from docs/network.md; .github/nas-health-check.md has the query paths.
           GRAFANA_TOKEN: ${{ secrets.GRAFANA_TOKEN }}
           # Optional: weighted-token budget of one 5h session window (see below).
           CLAUDE_SESSION_TOKEN_BUDGET: ${{ vars.CLAUDE_SESSION_TOKEN_BUDGET }}
