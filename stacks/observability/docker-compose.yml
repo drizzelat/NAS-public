@@ -8,7 +8,7 @@ services:
   # Tails the Caddy access log, enriches it, and fans out: logs to VictoriaLogs,
   # derived counters to VictoriaMetrics. Adding a source = one file in vector/.
   vector:
-    image: timberio/vector:0.63.0-alpine@sha256:de96ff111a4a060b655d75d0d2a3ced2e6d8c83399803b726e4800fc2a1dd343
+    image: timberio/vector:0.64.0-alpine@sha256:27d3b143120b514d456d5bb0efbce544971321cbefe158c57995506fe45608c7
     container_name: vector
     restart: unless-stopped
     logging: *default-logging
