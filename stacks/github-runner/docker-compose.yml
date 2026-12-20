@@ -6,7 +6,7 @@ x-logging: &default-logging   # json-file never rotates by default. docs/runbook
 
 services:
   github-runner:
-    image: myoung34/github-runner:2.339.0-ubuntu-noble@sha256:322c844ab402cb5214d9c021fccf81eab63cb1a5c78c05d11ae826cf5c2cd30e
+    image: myoung34/github-runner:2.339.1-ubuntu-noble@sha256:756c0a39b4df358e976857e99e64dc114726c3603620332e1029753bc9cf556d
     container_name: github-runner
     restart: unless-stopped
     logging: *default-logging
