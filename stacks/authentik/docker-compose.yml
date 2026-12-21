@@ -12,7 +12,7 @@ services:
       nas.backup.user: authentik
       nas.backup.db: authentik
       nas.backup.dir: /mnt/apps/authentik/dumps
-    image: docker.io/library/postgres:18.7-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+    image: docker.io/library/postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     restart: unless-stopped
     logging: *default-logging
     security_opt:
@@ -43,7 +43,7 @@ services:
       - authentik_net
 
   server:
-    image: ghcr.io/goauthentik/server:2026.11.0@sha256:2621c13c611ef730d1c8bbc807bd4d7e2e786738347352f1c9cc05dcbd005398
+    image: ghcr.io/goauthentik/server:2026.11.1@sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9d
     restart: unless-stopped
     logging: *default-logging
     security_opt:
@@ -74,7 +74,7 @@ services:
       - proxy_authentik
 
   worker:
-    image: ghcr.io/goauthentik/server:2026.11.0@sha256:2621c13c611ef730d1c8bbc807bd4d7e2e786738347352f1c9cc05dcbd005398
+    image: ghcr.io/goauthentik/server:2026.11.1@sha256:14657b22a2a406c7f33bf4884c6bef5ae69ac328fd9e8df183adccd9b28f1c9d
     restart: unless-stopped
     logging: *default-logging
     security_opt:
