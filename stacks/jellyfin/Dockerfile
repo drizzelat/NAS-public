@@ -1,6 +1,6 @@
 # The pinned linuxserver image with Jellyfin.Api.dll and the web client rebuilt from the same upstream
 # commit plus patches/ (adaptive bitrate). Why, and how to rebase the patches: docs/services/jellyfin.md → Image.
-FROM lscr.io/linuxserver/jellyfin:12.4ubu2604-ls64@sha256:56ebae1f05cf14eee21da9321bc7e00f68c3522ac47091adb38b6104182710b9 AS base
+FROM lscr.io/linuxserver/jellyfin:12.4ubu2604-ls65@sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448 AS base
 
 # Reads from the stock assemblies which release, commit and assembly version to rebuild, so a new base never pairs
 # with old sources. The file version has three parts (12.4.0) while the tag can have two (v12.4).
@@ -26,7 +26,7 @@ RUN set -eu; tag=$(cat /version/tag) commit=$(cat /version/commit) assembly=$(ca
     built=$(pwsh -NoProfile -Command '[Reflection.AssemblyName]::GetAssemblyName("/out/Jellyfin.Api.dll").Version.ToString()'); \
     [ "$built" = "$assembly" ] || { echo "built Jellyfin.Api $built, the base image loads $assembly"; exit 1; }
 
-FROM node:26-bookworm@sha256:b355f0cc26c413eda7a4e04be3d14a992b5aa37ee2a5d772f626f01f77c47255 AS web
+FROM node:26-bookworm@sha256:46b1474ea201f33d5e7e48161021d9951de265d886ec0e638ebfb430ac3e84be AS web
 COPY --from=version /version /version
 COPY patches/jellyfin-web.patch /patches/
 RUN set -eu; git clone --quiet --depth 1 --branch "$(cat /version/tag)" https://github.com/jellyfin/jellyfin-web.git /src; cd /src; \

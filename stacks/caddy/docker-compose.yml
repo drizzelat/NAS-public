@@ -8,7 +8,7 @@ services:
   caddy:
     # Custom xcaddy build (Cloudflare DNS + CrowdSec bouncer), built by
     # .github/workflows/build-caddy-image.yml. Digest pin is applied by hand.
-    image: ghcr.io/drizzelat/nas-caddy:2.11.9@sha256:8924f775abc4b871656122e8daf5c2ed0d11171e9df006a2731147edfc24d360
+    image: ghcr.io/drizzelat/nas-caddy:2.11.9@sha256:6f8321bb9cb622e33c4dcc704c5c49f48171c33b8aac6c63c14c62b1f6132fc1
     container_name: caddy
     restart: unless-stopped
     logging: *default-logging
@@ -68,7 +68,7 @@ services:
 
   # Lives in this stack because the bouncer it serves is compiled into Caddy. See docs/services/caddy.md.
   crowdsec:
-    image: crowdsecurity/crowdsec:v1.8.2@sha256:65b74942f7e7ed5c60fde4ac15fc4ba715904c398c8b16dd451f4907d90347d4
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
     container_name: crowdsec
     restart: unless-stopped
     logging: *default-logging

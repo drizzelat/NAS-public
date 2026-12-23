@@ -7,7 +7,7 @@ x-logging: &default-logging   # json-file never rotates by default. docs/runbook
 
 services:
   tailscale:
-    image: tailscale/tailscale:v1.106.4@sha256:f35eb2bb8142b452a8f3bd04b163406200c3a28cb11437b539efdec9bad23a9c
+    image: tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45
     container_name: pbs-guest
     hostname: pbs-guest
     restart: unless-stopped
@@ -39,7 +39,7 @@ services:
   caddy:
     # Same custom build as the edge Caddy (Cloudflare DNS plugin). Serves only pbs., pve., hedgedoc. and the lecture task names to the guest;
     # the edge Caddy is never reachable from here. Docs: docs/services/pbs-guest.md
-    image: ghcr.io/drizzelat/nas-caddy:2.11.9@sha256:8924f775abc4b871656122e8daf5c2ed0d11171e9df006a2731147edfc24d360
+    image: ghcr.io/drizzelat/nas-caddy:2.11.9@sha256:6f8321bb9cb622e33c4dcc704c5c49f48171c33b8aac6c63c14c62b1f6132fc1
     container_name: pbs-guest-caddy
     restart: unless-stopped
     logging: *default-logging
