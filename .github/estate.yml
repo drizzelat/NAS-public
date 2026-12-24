@@ -46,6 +46,9 @@ hosts:
     - task2-wildcam
     - task3-traefik
     - task3-wildcam
+    - task4-console
+    - task4-oauth
+    - task4-wildcam
     - trading
 
 # LAN-only names that ALSO carry a public DNS-only record pointing at a tailnet address (the pbs-guest
@@ -61,3 +64,6 @@ hosts:
     - task2-wildcam
     - task3-traefik
     - task3-wildcam
+    - task4-console
+    - task4-oauth
+    - task4-wildcam

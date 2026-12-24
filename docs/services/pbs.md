@@ -27,7 +27,7 @@ PVE host 127.0.0.1:8007  <--- ssh -R ---  tunnel container (NAS)  --->  pbs:8007
   loopback on the PVE host only), no Tailscale node, no share, no ACL change, no auth key.
 - The key (`pbs-tunnel@nas`) is restricted on both hops: on the jumphost it may only open
   `192.168.100.1:22`, and on the PVE host it may only listen on `127.0.0.1:8007`, open `127.0.0.1:8006` (the UI)
-  `192.168.100.30:443` (the HedgeDoc VM), `192.168.100.110:443` and `192.168.100.120:443` (the lecture task 1 and task 2 Traefik VMs), `192.168.100.139:443` (the task 3 Kubernetes ingress), and has no shell.
+  `192.168.100.30:443` (the HedgeDoc VM), `192.168.100.110:443` and `192.168.100.120:443` (the lecture task 1 and task 2 Traefik VMs), `192.168.100.139:443` (the task 3 Kubernetes ingress), `192.168.100.140:443` (the task 4 OpenShift router), and has no shell.
 - The tunnel is the only dependency on the other host. If it is down, PVE backups fail and nothing
   else happens; `autossh` retries on its own.
 
@@ -48,7 +48,7 @@ PVE host 127.0.0.1:8007  <--- ssh -R ---  tunnel container (NAS)  --->  pbs:8007
 
 | | |
 |---|---|
-| URL | `https://pbs.example.com` (PBS), `https://pve.example.com` (the lecture PVE host's web UI), `https://hedgedoc.example.com` (the lecture HedgeDoc VM) and `https://task1-wildcam.example.com`, `https://task2-wildcam.example.com`, `https://task3-wildcam.example.com` (the lecture app per task, through its Traefik load balancer) and `https://task1-traefik.example.com`, `https://task2-traefik.example.com`, `https://task3-traefik.example.com` (that Traefik's dashboard), LAN and tailnet only. `https://192.168.1.111:8007` still works on the LAN |
+| URL | `https://pbs.example.com` (PBS), `https://pve.example.com` (the lecture PVE host's web UI), `https://hedgedoc.example.com` (the lecture HedgeDoc VM) and `https://task1-wildcam.example.com`, `https://task2-wildcam.example.com`, `https://task3-wildcam.example.com`, `https://task4-wildcam.example.com` (the lecture app per task, through its load balancer), `https://task4-console.example.com` and `https://task4-oauth.example.com` (the task 4 OpenShift web console and its login page) and `https://task1-traefik.example.com`, `https://task2-traefik.example.com`, `https://task3-traefik.example.com` (that Traefik's dashboard), LAN and tailnet only. `https://192.168.1.111:8007` still works on the LAN |
 | Port | `8007/tcp` on the LAN IP; PVE uses `127.0.0.1:8007` on its own host, via the tunnel |
 | Auth | PBS users. `admin@pbs` and `root@pbs` (both full admin; log in as `root` with the *Proxmox Backup authentication server* realm) and `guest@pbs` (full admin too, for the lecture teammate, see [pbs-guest](pbs-guest.md)) and `pve@pbs` with the API token `pve` (backup-only, for PVE). `pve.` is the PVE host's own login (`root@pam`). Passwords are in the gitignored `secrets/pbs-credentials.txt` |
 
@@ -78,7 +78,13 @@ task 1 VM `192.168.100.110:443` (`task1-wildcam.`, `task1-traefik.`), `-L 5443` 
 `192.168.100.120:443` (`task2-wildcam.`, `task2-traefik.`) and `-L 6443` to the task 3 Kubernetes ingress
 `192.168.100.139:443` (`task3-wildcam.`, `task3-traefik.`; a MetalLB address, not a VM), each with its own `permitopen`, reached as
 `https://pbs-tunnel:4443`/`:5443`/`:6443` with Traefik's self-signed certificate accepted. Traefik's routers match
-any host, so the forwarded `Host` needs nothing on the VMs. The task 3 cluster is often shut down; then those two names answer 502. For the `-traefik` names Caddy rewrites every
+any host, so the forwarded `Host` needs nothing on the VMs. The task 3 cluster is often shut down; then those two names answer 502.
+
+Task 4 is one more forward, `-L 7443` to the OpenShift VM `192.168.100.140:443` (`task4-wildcam.`, `task4-console.`, `task4-oauth.`).
+Its router does not match any host: each name is a route on the cluster, and the login page is a passthrough
+route that the router picks by SNI, so `task4-oauth.` imports `lan_only_insecure_tls_sni`, which sends its name as SNI
+(literally: Caddy 2.11 does not expand a placeholder in `tls_server_name`).
+The cluster must resolve its own console and login names to itself (dnsmasq on the PVE host does that), or the console login fails. The VM is often off; then they answer 502. For the `-traefik` names Caddy rewrites every
 path outside `/api` and `/dashboard` to `/dashboard<path>`, so they show only the dashboard (basic auth on
 Traefik), never the app. The tunnel arrives from the PVE host's bridge address, which the dashboards' IP
 allowlist admits.

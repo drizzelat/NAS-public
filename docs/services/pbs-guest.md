@@ -6,7 +6,7 @@ A small Tailscale node, `pbs-guest`, that reaches the [pbs](pbs.md) stack and is
 with one outside person** (the lecture teammate, whose own tailnet the PVE host's `jumphost` is in).
 It exposes three TCP ports: `:443` is a dedicated Caddy that serves `pbs.example.com`,
 `pve.example.com`, `hedgedoc.example.com` (the lecture HedgeDoc VM) and `task1-`/`task2-`/`task3-wildcam.example.com`, `task1-`/`task2-`/`task3-traefik.example.com`
-(the lecture app and dashboard behind the task 1 and task 2 Traefik VMs) with a real certificate, and
+(the lecture app and dashboard behind the task 1 and task 2 Traefik VMs), `task4-wildcam.`, `task4-console.`, `task4-oauth.example.com` (the task 4 OpenShift app, web console and its login page) with a real certificate, and
 `:8006` (the lecture PVE host's web UI) and `:8007` (Proxmox Backup Server) are raw forwards for use
 without the names. It exists so a guest can reach those things and nothing else of the NAS.
 
@@ -28,7 +28,7 @@ names three upstreams: its own Caddy and the two services.
 
 | | |
 |---|---|
-| URL | `https://pbs.example.com`, `https://pve.example.com`, `https://hedgedoc.example.com` and `https://task1-wildcam.example.com`, `https://task1-traefik.example.com`, `https://task2-wildcam.example.com`, `https://task2-traefik.example.com`, `https://task3-wildcam.example.com`, `https://task3-traefik.example.com` from the guest's tailnet (public DNS-only records point all of them at the node's tailnet address, so nothing is needed on the guest's machine). Without the names: `https://<pbs-guest tailnet IP>:8007` and `:8006`, with a certificate warning; HedgeDoc and the lecture app have no raw port |
+| URL | `https://pbs.example.com`, `https://pve.example.com`, `https://hedgedoc.example.com` and `https://task1-wildcam.example.com`, `https://task1-traefik.example.com`, `https://task2-wildcam.example.com`, `https://task2-traefik.example.com`, `https://task3-wildcam.example.com`, `https://task3-traefik.example.com`, `https://task4-wildcam.example.com`, `https://task4-console.example.com` (login redirects to `task4-oauth.`) from the guest's tailnet (public DNS-only records point all of them at the node's tailnet address, so nothing is needed on the guest's machine). Without the names: `https://<pbs-guest tailnet IP>:8007` and `:8006`, with a certificate warning; HedgeDoc and the lecture app have no raw port |
 | Port | `443/tcp` (the guest Caddy), `8006/tcp`, `8007/tcp` on the `pbs-guest` tailnet node only. No LAN port |
 | Auth | PVE: the PVE host's own logins. HedgeDoc: its own accounts. Lecture app: none; the `-traefik` names show only the Traefik dashboard (basic auth), the same rewrite as on the LAN Caddy ([pbs](pbs.md)). PBS: `guest@pbs`, a full admin (`Admin` on `/`), because the server is used for the lecture only and both partners need all of it |
 
@@ -89,7 +89,7 @@ limit is the guest Caddy, which serves exactly its listed hostnames and `abort`s
    { "action": "accept", "src": ["autogroup:shared"], "dst": ["<pbs-guest tailnet IP>:443,8006,8007"] },
    ```
 
-   and Cloudflare DNS-only A records, `pbs`, `pve`, `hedgedoc`, `task1-wildcam`, `task1-traefik`, `task2-wildcam`, `task2-traefik`, `task3-wildcam` and `task3-traefik`, to that address (also in `cloudflare/dns-records.json`).
+   and Cloudflare DNS-only A records, `pbs`, `pve`, `hedgedoc`, `task1-wildcam`, `task1-traefik`, `task2-wildcam`, `task2-traefik`, `task3-wildcam`, `task3-traefik`, `task4-wildcam`, `task4-console` and `task4-oauth`, to that address (also in `cloudflare/dns-records.json`).
 
 4. Share the node: Machines → `pbs-guest` → Share → the guest's Tailscale account (an invite link).
    They accept it in their console.

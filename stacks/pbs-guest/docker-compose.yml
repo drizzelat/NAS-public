@@ -155,6 +155,25 @@ configs:
             }
           }
         }
+        @task4 host task4-wildcam.example.com task4-console.example.com
+        handle @task4 {
+          reverse_proxy https://pbs-tunnel:7443 {
+            header_up Host {host}   # the OpenShift router picks routes by Host
+            transport http {
+              tls_insecure_skip_verify
+            }
+          }
+        }
+        @task4oauth host task4-oauth.example.com
+        handle @task4oauth {
+          reverse_proxy https://pbs-tunnel:7443 {
+            header_up Host {host}
+            transport http {
+              tls_insecure_skip_verify
+              tls_server_name task4-oauth.example.com   # passthrough route (login page): picked by SNI; no placeholder here
+            }
+          }
+        }
         @not_dashboard not path /api /api/* /dashboard /dashboard/*   # -traefik names: everything else goes to the dashboard
         handle {
           abort

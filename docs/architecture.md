@@ -232,7 +232,7 @@ flowchart LR
   craft -.->|"crawl, off by default"| nealfun
   tradebot -.->|"market data, paper orders"| brokers
   caddy -->|"host :8123"| ha
-  caddy -->|"pbs., pve., hedgedoc. and task1-/task2-/task3-wildcam./traefik."| pbs
+  caddy -->|"pbs., pve., hedgedoc. and task1- to task3-wildcam./traefik., task4-wildcam./console./oauth."| pbs
   immich -.->|"OIDC"| authentik
   files -.->|"OIDC"| authentik
   mealie -.->|"OIDC"| authentik
