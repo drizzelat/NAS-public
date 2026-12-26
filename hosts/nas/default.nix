@@ -13,7 +13,6 @@
     ./samba.nix
     ./docker.nix
     ./backup.nix
-    ./replica.nix
     ./monitoring.nix
     ./power.nix
     ./gpu.nix

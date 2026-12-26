@@ -103,7 +103,10 @@ in **both German and English**, so it uses a language-flexible model.
 2. **Re-index required:** changing the model invalidates existing embeddings. Run **Admin → Jobs →
    Smart Search → All** to re-embed the whole library. On the N100 CPU this is slow (~137G library)
    — schedule off-peak / overnight.
-3. Confirm a German and an English query both return sensible results before considering it done.
+3. The **model revision** counts as a model change too. Since Immich v4 the ML container uses the `v2` exports by
+   default. Upstream calls them equivalent, but six photos re-embedded on 2026-12-25 matched their stored vectors
+   at a cosine of only 0.80 to 0.98. `MACHINE_LEARNING_MODEL_REVISION: main` keeps the old exports.
+4. Confirm a German and an English query both return sensible results before considering it done.
 
 ## Operations
 

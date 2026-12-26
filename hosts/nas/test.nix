@@ -35,7 +35,7 @@ pkgs.testers.runNixOSTest {
       "nas-health-trigger", "nas-edge-probe-trigger", "nas-deploy-state-trigger",
       "nas-tor-bridge-image-trigger", "nas-kiwix-seed", "nas-iso-refresh", "nas-public-mirror-trigger",
       "nas-vmalert-mail", "nas-host-metrics", "nas-qbit-port-sync", "nas-periphery-update", "sanoid", "zfs-scrub", "truenas-snapshot-expiry",
-      "restic-backups-storagebox", "restic-check-storagebox", "zfs-replica",
+      "restic-backups-storagebox", "restic-check-storagebox",
     ]
 
     nas.start()

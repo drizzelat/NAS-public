@@ -7,7 +7,7 @@ x-logging: &default-logging   # json-file never rotates by default. docs/runbook
 services:
   open-webui:
     # -slim: no bundled speech or embedding models. The model itself runs on the PC.
-    image: ghcr.io/open-webui/open-webui:v0.14.0-slim@sha256:a1f53f3eef2c36ea9881940691eeed6a99fea48288485b78a8d3eba860814a1e
+    image: ghcr.io/open-webui/open-webui:v0.14.3-slim@sha256:89dc128359c27d7380dc6096b03a53d3a5e9740289e859086b25acd1a3762b47
     container_name: open-webui
     restart: unless-stopped
     logging: *default-logging

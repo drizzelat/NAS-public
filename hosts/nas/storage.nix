@@ -132,7 +132,7 @@ in
   # Same as zfs-import-pools: a ZFS package bump made the switch stop it, and with it this target.
   systemd.services.zfs-mount.restartIfChanged = false;
 
-  # No trim timer: the SSD pools (apps, replica) have autotrim=on as a pool property. fstrim
+  # No trim timer: the SSD pool apps has autotrim=on as a pool property. fstrim
   # would walk ZFS mounts from mountinfo too, so limit it to the boot SSD's fstab.
   services.zfs.trim.enable = false;
   systemd.services.fstrim.serviceConfig.ExecStart = lib.mkForce [
@@ -143,7 +143,7 @@ in
   # TrueNAS: weekly slot, 35-day threshold (apps Tue, data Mon) = about monthly.
   services.zfs.autoScrub = {
     enable = true;
-    pools = pools ++ [ "replica" ]; # replica.nix
+    inherit pools;
     interval = "Mon *-*-01..07 00:00";
     randomizedDelaySec = "0";
   };

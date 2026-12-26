@@ -34,7 +34,7 @@ That is 30 Komodo Stacks.
 | -------------- | --------- | ------- |
 | `/data/db` | `/mnt/apps/komodo/mongo/db` | MongoDB data |
 | `/data/configdb` | `/mnt/apps/komodo/mongo/configdb` | MongoDB config server data |
-| `/config/keys` | `/mnt/apps/komodo/keys` | Core's key pair; peripheries trust its public key |
+| `/config/keys` | `/mnt/apps/komodo/keys` | Core's key pair, whose public key the peripheries trust, and `encryption.key`, which encrypts the secrets in the database |
 | `/backups` | `/mnt/apps/komodo/backups` | Core's dated database backups (daily procedure, 01:00) |
 
 Everything lives under `/mnt/apps/komodo`, dataset `apps/komodo`, never under `/etc`: the stacks'
@@ -221,8 +221,14 @@ major line: `renovate.json` caps it to `8.0.x`. Minor lines (8.2, 8.3) cannot be
    `/mnt/apps/komodo/backups`.
 3. Start the stack.
 
-Core's key pair (`keys/`) is not in the offsite backup (only `backups/` is a leaf). A new key means
-rewriting `core.pub` on all four hosts.
+`keys/` is in the offsite backup with the rest of `apps/komodo`, and a restore needs it:
+
+- **`encryption.key`** (since 2.4) encrypts secret Variables, tokens and update logs in the database. Without the
+  matching key a database restore cannot read them, so restore both from the same date.
+- **`core.key`**: a new key means rewriting `core.pub` on all four hosts.
+
+Going back below 2.4 needs a database backup from before the upgrade **and** the old `keys/` and periphery key
+files: 2.3 reads neither the encrypted data nor the rewritten key files.
 
 ### Bootstrap from nothing
 
