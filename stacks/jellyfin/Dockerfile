@@ -1,6 +1,6 @@
 # The pinned linuxserver image with Jellyfin.Api.dll and the web client rebuilt from the same upstream
 # commit plus patches/ (adaptive bitrate). Why, and how to rebase the patches: docs/services/jellyfin.md → Image.
-FROM lscr.io/linuxserver/jellyfin:12.4ubu2604-ls65@sha256:fde80fd0b765cc26d60ae1d61ad33c486c04c76a2f1bce0eb9abacd1febf4448 AS base
+FROM lscr.io/linuxserver/jellyfin:12.4ubu2604-ls66@sha256:934dee66596a9e6c81ea838cb9c436ca22f6fa34642c2b87ca1b36c8e975e924 AS base
 
 # Reads from the stock assemblies which release, commit and assembly version to rebuild, so a new base never pairs
 # with old sources. The file version has three parts (12.4.0) while the tag can have two (v12.4).
